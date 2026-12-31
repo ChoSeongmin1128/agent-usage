@@ -17,8 +17,12 @@ public interface IUpdateSource
 /// 하루에 한 번 새 버전을 확인하고, 화면이 닫혀 있을 때 설치한다. 트레이에 늘 켜져 있는 앱은 스토어가 혼자서 바꾸지 못한다.
 /// 만든 스레드에서만 부른다.
 /// </summary>
-public sealed class AppUpdates(IUpdateSource source, Func<bool> mayRestart) : IDisposable
+/// <param name="comesBack">설치하느라 끝난 앱을 윈도우가 다시 켜 줄 때가 되면 끝난다. 그 전에는 설치하지 않는다.</param>
+public sealed class AppUpdates(IUpdateSource source, Func<bool> mayRestart, Task comesBack) : IDisposable
 {
+    /// <summary>윈도우는 켜진 지 60초가 안 된 앱을 다시 켜지 않는다.</summary>
+    public static readonly TimeSpan ComesBackAfter = TimeSpan.FromSeconds(65);
+
     private readonly CancellationTokenSource stopping = new();
     private bool isInstalling;
 
@@ -61,6 +65,8 @@ public sealed class AppUpdates(IUpdateSource source, Func<bool> mayRestart) : ID
     /// <summary>창을 닫을 때처럼 앱을 다시 켜도 되는 때에 부른다. 윈도우가 물어야 하면 사용자가 누를 때까지 기다린다.</summary>
     public async Task InstallIfIdle()
     {
+        if (!IsReady) return;
+        await comesBack;
         if (IsReady && mayRestart() && source.InstallsSilently) await Install(silently: true);
     }
 
@@ -76,6 +82,7 @@ public sealed class AppUpdates(IUpdateSource source, Func<bool> mayRestart) : ID
         isInstalling = true;
         try
         {
+            await comesBack;
             return await source.Install(silently);
         }
         catch (Exception)

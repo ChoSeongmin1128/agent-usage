@@ -69,7 +69,7 @@ internal sealed partial class AppShell : IDisposable, IAppActions, IAccountScree
         drawing = new(DrawNow);
         bar = new(taskbar);
         tray = new(bar.Handle);
-        if (AppPackage.IsPresent) updates = new(new StoreUpdates(bar.Handle), () => !isLeaving && settings is null && !accountActions.IsBusy && (!popover.IsOpen || windowState.Current.IsDetached));
+        if (AppPackage.IsPresent) updates = new(new StoreUpdates(bar.Handle), () => !isLeaving && settings is null && !accountActions.IsBusy && (!popover.IsOpen || windowState.Current.IsDetached), Task.Delay(AppUpdates.ComesBackAfter));
         anchor = () => tray.Bounds;
         messages = new(bar.Handle, (message, first, second) =>
         {
