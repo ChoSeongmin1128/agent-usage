@@ -22,7 +22,8 @@ struct AppServices {
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString($0, forType: .string)
     }
-    var quit: () -> Void = { NSApp.terminate(nil) }
+    /// `terminate`는 정리가 끝날 때까지 돌아오지 않는다. Task 안에서 바로 부르면 메인 큐가 막혀 정리도 끝나지 않는다.
+    var quit: () -> Void = { RunLoop.main.perform { MainActor.assumeIsolated { NSApp.terminate(nil) } } }
     var serviceIssues: () async -> [UsageService: ServiceIssue?] = { await UsageCore.shared.serviceIssues() }
     var windows: any WindowPresenting = SystemWindows()
     var makeMenuBarItem: (MenuBarItem.Handlers) -> any MenuBarPresenting = { MenuBarItem($0) }
