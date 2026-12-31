@@ -10,8 +10,12 @@ use serde_json::Value;
 
 const WEB: &str = "https://claude.ai";
 const OAUTH: &str = "https://api.anthropic.com/api/oauth";
-/// Cloudflare가 앱 이름을 봇으로 가리는 일이 있어 Safari 이름을 쓴다.
+/// 맥에서는 Cloudflare가 앱 이름을 봇으로 가리는 일이 있어 Safari 이름을 쓴다.
+#[cfg(not(windows))]
 const WEB_AGENT: &str = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15";
+/// 윈도우에서 맥의 Safari라고 하면 막히는 일이 있다.
+#[cfg(windows)]
+const WEB_AGENT: &str = "AgentUsage";
 const OAUTH_AGENT: &str = "claude-code/2.1.5";
 /// 이 값을 붙여야 초기화권이 함께 온다.
 const RESET_CREDITS: &str = "cedar_ember=1";
