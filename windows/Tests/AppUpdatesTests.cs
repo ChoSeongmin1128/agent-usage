@@ -24,7 +24,7 @@ public sealed class AppUpdatesTests
     public async Task ANewVersionWaitsUntilTheScreensAreClosed()
     {
         var (store, isIdle) = (new FakeStore(), false);
-        using var updates = new AppUpdates(store, () => isIdle);
+        using var updates = new AppUpdates(store, () => isIdle, Task.CompletedTask);
         await updates.InstallIfIdle();
         Assert.IsEmpty(store.Installs, "새 버전이 없으면 설치하지 않는다.");
 
@@ -39,10 +39,28 @@ public sealed class AppUpdatesTests
     }
 
     [TestMethod]
+    public async Task AnInstallWaitsUntilWindowsWouldOpenTheAppAgain()
+    {
+        var (store, isIdle, comesBack) = (new FakeStore(), true, new TaskCompletionSource());
+        using var updates = new AppUpdates(store, () => isIdle, comesBack.Task);
+        await updates.Check();
+        var whenIdle = updates.InstallIfIdle();
+        var byHand = updates.Install();
+        Assert.IsEmpty(store.Installs);
+
+        // 기다리는 사이 사용자가 화면을 열었으면 저절로 설치하지 않는다.
+        isIdle = false;
+        comesBack.SetResult();
+        await whenIdle;
+        Assert.IsTrue(await byHand);
+        CollectionAssert.AreEqual(new[] { true }, store.Installs);
+    }
+
+    [TestMethod]
     public async Task WindowsAsksOnlyWhenTheUserStartsIt()
     {
         var store = new FakeStore { InstallsSilently = false };
-        using var updates = new AppUpdates(store, () => true);
+        using var updates = new AppUpdates(store, () => true, Task.CompletedTask);
         await updates.Check();
         await updates.InstallIfIdle();
         Assert.IsEmpty(store.Installs);
@@ -54,7 +72,7 @@ public sealed class AppUpdatesTests
     public async Task AFailedCheckKeepsWhatWasFound()
     {
         var store = new FakeStore();
-        using var updates = new AppUpdates(store, () => false);
+        using var updates = new AppUpdates(store, () => false, Task.CompletedTask);
         await updates.Check();
         store.Answer = () => throw new InvalidOperationException();
         Assert.IsNull(await updates.Check());
@@ -68,7 +86,7 @@ public sealed class AppUpdatesTests
     public async Task OneInstallRunsAtATimeAndAFailureCanBeRetried()
     {
         var store = new FakeStore { Installing = new() };
-        using var updates = new AppUpdates(store, () => true);
+        using var updates = new AppUpdates(store, () => true, Task.CompletedTask);
         await updates.Check();
         var first = updates.Install();
         await updates.Install();
