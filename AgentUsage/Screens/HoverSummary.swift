@@ -16,11 +16,11 @@ struct HoverSummary: View {
                 ForEach(rows.filter(\.isInMenuBar)) { line($0) }
             }
             ForEach(UsageService.allCases.filter { issues[$0] != nil }, id: \.self) { service in
-                Label(issues[service]?.line(for: service) ?? "", systemImage: "exclamationmark.triangle.fill")
-                    .foregroundStyle(AppDesign.Text.warning)
-                    .lineLimit(2)
-                    .frame(maxWidth: 300, alignment: .leading)
-                    .fixedSize(horizontal: false, vertical: true)
+                WidthLimit(width: 300) {
+                    Label(issues[service]?.line(for: service) ?? "", systemImage: "exclamationmark.triangle.fill")
+                        .foregroundStyle(AppDesign.Text.warning)
+                        .lineLimit(2)
+                }
             }
         }
         .font(AppDesign.Typography.metadata)
@@ -64,5 +64,23 @@ struct HoverSummary: View {
         .lineLimit(1)
         .fixedSize()
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// 글이 짧으면 글의 너비, 길면 `width`에서 줄을 바꾼 크기가 된다.
+/// `frame(maxWidth:)`는 너비를 정하지 않고 재면 높이를 한 줄로 답해, 접힌 줄이 창 밖으로 나간다.
+private struct WidthLimit: Layout {
+    let width: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        subviews.first.map { $0.sizeThatFits(limited($0)) } ?? .zero
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews.first.map { $0.place(at: bounds.origin, proposal: limited($0)) }
+    }
+
+    private func limited(_ subview: LayoutSubview) -> ProposedViewSize {
+        ProposedViewSize(width: min(subview.sizeThatFits(.unspecified).width, width), height: nil)
     }
 }
