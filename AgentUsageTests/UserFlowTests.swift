@@ -255,6 +255,46 @@ final class UserFlowTests: XCTestCase {
         await user.settle("다시 해서 끝냄") { !user.app.actions.canImport }
     }
 
+    private func handOver() {
+        var imported = ClaudeUsageImport()
+        imported.preferences.popoverPreset = .table
+        imported.webLogins = [.init(id: "web", origin: .inApp, organizations: [])]
+        user.claudeUsage = imported
+        user.handoff = ClaudeUsageHandoff(sessionKeys: ["web": "key"], opensAtLogin: true)
+    }
+
+    func testMovingFromClaudeUsageAsksNothing() async {
+        user.isNew = true
+        user.addClaude("a", used: 20)
+        handOver()
+        await user.launch()
+        await user.settle("가져온 뒤 열림") { user.handoff == nil && user.popover.isOpen }
+        XCTAssertEqual(user.windows.asked, [])
+        XCTAssertEqual(user.app.preferences.current.popoverPreset, .table)
+        XCTAssertEqual(user.importedKeys, ["web": "key"])
+        XCTAssertEqual(user.loginItem.status, .enabled)
+        XCTAssertFalse(user.app.actions.canImport)
+    }
+
+    func testMovingFromClaudeUsageWhileTheAppIsOpen() async {
+        user.addClaude("a", used: 20)
+        await user.launch()
+        handOver()
+        DistributedNotificationCenter.default().postNotificationName(
+            ClaudeUsageHandoff.requested, object: nil, userInfo: nil, deliverImmediately: true)
+        await user.settle("부르면 가져와 열림") { user.handoff == nil && user.popover.isOpen }
+        XCTAssertEqual(user.windows.asked, [])
+    }
+
+    func testAFailedMoveSaysWhichLoginsAreMissing() async {
+        user.addClaude("a", used: 20)
+        handOver()
+        user.importProblem = WebLoginRefusal(reason: "expired", message: "")
+        await user.launch()
+        await user.settle("못 가져온 로그인을 알림") { user.windows.asked.last?.message.contains("웹 로그인 1개") == true }
+        XCTAssertNil(user.handoff, "나머지는 옮겼으므로 ClaudeUsage는 끝남")
+    }
+
     // MARK: - 팝오버 여닫기
 
     func testClickingTheItemOpensAndClosesEveryTime() async {

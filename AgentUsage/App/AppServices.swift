@@ -11,9 +11,12 @@ struct AppServices {
     var command = CommandInstaller()
     var claudeUsage: () -> ClaudeUsageImport? = { ClaudeUsageImport.read() }
     /// 가져온 웹 로그인을 서버에 확인하고 저장한다.
-    var connectImported: (ClaudeUsageImport.WebLogin) async throws -> Void = {
-        try await ClaudeUsageImport.connect($0, key: ClaudeUsageImport.sessionKey(of: $0), to: .shared)
+    var connectImported: (ClaudeUsageImport.WebLogin, _ sessionKey: String?) async throws -> Void = { login, key in
+        let key = if let key { key } else { try await ClaudeUsageImport.sessionKey(of: login) }
+        try await ClaudeUsageImport.connect(login, key: key, to: .shared)
     }
+    var handoff: () -> ClaudeUsageHandoff? = { ClaudeUsageHandoff.read() }
+    var finishHandoff: () -> Void = { ClaudeUsageHandoff.finish() }
     var openLink: (URL) -> Void = { NSWorkspace.shared.open($0) }
     var copy: (String) -> Void = {
         NSPasteboard.general.clearContents()
