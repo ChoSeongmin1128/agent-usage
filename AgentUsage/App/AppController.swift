@@ -24,6 +24,7 @@ final class AppController: NSObject, NSApplicationDelegate {
     private(set) lazy var settings = SettingsWindow(
         rootView: SettingsRoot(app: self, state: settingsState), windows: services.windows)
     private var observation: Task<Void, Never>?
+    private var handoffs: (any NSObjectProtocol)?
     private var isRunning = false
 
     override convenience init() {
@@ -122,11 +123,26 @@ final class AppController: NSObject, NSApplicationDelegate {
             // 개발 빌드가 설치한 앱의 명령을 가로채지 않게 한다. 옮길 앱의 자리에도 걸지 않는다.
             if ApplicationsInstaller.isInstalled() { _ = services.command.install() }
             #endif
-            await actions.offerImport()
-            let isMoved = CommandLine.arguments.contains(ApplicationsInstaller.movedFlag)
+            watchHandoffs()
+            let isHandedOver = await takeHandoff()
+            if !isHandedOver { await actions.offerImport() }
+            let isMoved = isHandedOver || CommandLine.arguments.contains(ApplicationsInstaller.movedFlag)
             if popoverState.isWelcoming || accounts.entries.isEmpty || isMoved { await openPopoverAtStart() }
         }
         askForAlertPermission()
+    }
+
+    private func takeHandoff() async -> Bool {
+        await actions.takeHandoff { loginItem.request(true) }
+    }
+
+    /// 이 앱이 이미 켜져 있을 때 ClaudeUsage에서 「옮기기」를 누른 것
+    private func watchHandoffs() {
+        handoffs = DistributedNotificationCenter.default().addObserver(
+            forName: ClaudeUsageHandoff.requested, object: nil, queue: .main
+        ) { [weak self] _ in
+            Task { if let self, await self.takeHandoff() { await self.openPopoverAtStart() } }
+        }
     }
 
     /// 메뉴바 앱은 켜도 창이 없어 어디에 있는지 알기 어렵다. 메뉴바에 자리가 없으면 설정을 연다.
@@ -208,6 +224,7 @@ final class AppController: NSObject, NSApplicationDelegate {
     func stop() async -> Bool {
         isRunning = false
         requests.stop()
+        handoffs.map(DistributedNotificationCenter.default().removeObserver)
         observation?.cancel()
         popover.close()
         hover.close()

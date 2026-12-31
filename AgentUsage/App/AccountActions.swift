@@ -187,11 +187,36 @@ final class AccountActions {
             title: String(localized: "ClaudeUsage 설정을 가져올까요?"), message: message.joined(separator: "\n\n"),
             confirm: String(localized: "가져오기"), programs: [])
         guard await ask(prompt, by: requester) else { return .declined }
+        let problem = await adopt(imported)
+        await answer { self.finishImport(problem) }
+        return problem.map(Outcome.failed) ?? .done
+    }
+
+    /// ClaudeUsage의 「옮기기」에서 이미 정했으므로 묻지 않고 가져온다. 넘겨받은 것이 있었으면 참이다.
+    func takeHandoff(opensAtLogin: () -> Void) async -> Bool {
+        guard !isImporting, let handoff = services.handoff() else { return false }
+        isImporting = true
+        defer { isImporting = false }
+        guard let imported = services.claudeUsage() else { return false }
+        let problem = await adopt(imported, sessionKeys: handoff.sessionKeys)
+        if handoff.opensAtLogin { opensAtLogin() }
+        services.finishHandoff()
+        if let problem { tell(String(localized: "ClaudeUsage 설정을 가져왔습니다"), problem) }
+        return true
+    }
+
+    /// 가져오지 못한 웹 로그인이 있으면 사용자에게 알릴 말을 돌려준다.
+    /// - Parameter sessionKeys: 넘겨받은 키. 있으면 빠진 로그인의 Keychain 접근을 사용자에게 묻지 않는다.
+    private func adopt(_ imported: ClaudeUsageImport, sessionKeys: [String: String]? = nil) async -> String? {
         preferences.current = imported.preferences
         var (failed, isOffline) = (0, false)
         for login in imported.webLogins {
+            if let sessionKeys, sessionKeys[login.id] == nil {
+                failed += 1
+                continue
+            }
             do {
-                try await services.connectImported(login)
+                try await services.connectImported(login, sessionKeys?[login.id])
             } catch {
                 failed += 1
                 if (error as? WebLoginRefusal)?.isOffline == true { isOffline = true }
@@ -206,10 +231,8 @@ final class AccountActions {
         let advice =
             isOffline
             ? String(localized: "인터넷에 연결한 뒤 「ClaudeUsage에서 가져오기」를 다시 누르세요.") : String(localized: "계정 화면에서 다시 로그인하세요.")
-        let problem = failed == 0 ? nil : String(localized: "웹 로그인 \(failed)개는 가져오지 못했습니다. \(advice)")
         Task { await monitor.refresh(access: .open) }
-        await answer { self.finishImport(problem) }
-        return problem.map(Outcome.failed) ?? .done
+        return failed == 0 ? nil : String(localized: "웹 로그인 \(failed)개는 가져오지 못했습니다. \(advice)")
     }
 
     private func finishImport(_ problem: String?) {

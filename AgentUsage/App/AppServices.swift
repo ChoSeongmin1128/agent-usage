@@ -11,15 +11,19 @@ struct AppServices {
     var command = CommandInstaller()
     var claudeUsage: () -> ClaudeUsageImport? = { ClaudeUsageImport.read() }
     /// 가져온 웹 로그인을 서버에 확인하고 저장한다.
-    var connectImported: (ClaudeUsageImport.WebLogin) async throws -> Void = {
-        try await ClaudeUsageImport.connect($0, key: ClaudeUsageImport.sessionKey(of: $0), to: .shared)
+    var connectImported: (ClaudeUsageImport.WebLogin, _ sessionKey: String?) async throws -> Void = { login, key in
+        let key = if let key { key } else { try await ClaudeUsageImport.sessionKey(of: login) }
+        try await ClaudeUsageImport.connect(login, key: key, to: .shared)
     }
+    var handoff: () -> ClaudeUsageHandoff? = { ClaudeUsageHandoff.read() }
+    var finishHandoff: () -> Void = { ClaudeUsageHandoff.finish() }
     var openLink: (URL) -> Void = { NSWorkspace.shared.open($0) }
     var copy: (String) -> Void = {
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString($0, forType: .string)
     }
-    var quit: () -> Void = { NSApp.terminate(nil) }
+    /// `terminate`는 정리가 끝날 때까지 돌아오지 않는다. Task 안에서 바로 부르면 메인 큐가 막혀 정리도 끝나지 않는다.
+    var quit: () -> Void = { RunLoop.main.perform { MainActor.assumeIsolated { NSApp.terminate(nil) } } }
     var serviceIssues: () async -> [UsageService: ServiceIssue?] = { await UsageCore.shared.serviceIssues() }
     var windows: any WindowPresenting = SystemWindows()
     var makeMenuBarItem: (MenuBarItem.Handlers) -> any MenuBarPresenting = { MenuBarItem($0) }

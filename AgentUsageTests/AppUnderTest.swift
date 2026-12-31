@@ -14,6 +14,9 @@ final class AppUnderTest {
     let loginItem = FakeLoginItem()
     var claudeUsage: ClaudeUsageImport?
     var importProblem: (any Error)?
+    /// ClaudeUsage의 「옮기기」가 넘긴 것
+    var handoff: ClaudeUsageHandoff?
+    private(set) var importedKeys: [String: String] = [:]
     /// 앱을 한 번도 켜 보지 않은 사용자
     var isNew = false
     /// 브라우저로 연 링크
@@ -90,7 +93,12 @@ final class AppUnderTest {
         services.claudeUsage = { [weak self] in self?.claudeUsage }
         services.serviceIssues = { [:] }
         services.windows = windows
-        services.connectImported = { [weak self] _ in if let problem = self?.importProblem { throw problem } }
+        services.connectImported = { [weak self] login, key in
+            if let problem = self?.importProblem { throw problem }
+            self?.importedKeys[login.id] = key
+        }
+        services.handoff = { [weak self] in self?.handoff }
+        services.finishHandoff = { [weak self] in self?.handoff = nil }
         services.openLink = { [weak self] in self?.links.append($0) }
         services.copy = { [weak self] in self?.copied.append($0) }
         services.quit = { [weak self] in self?.quits += 1 }
