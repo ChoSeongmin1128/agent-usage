@@ -6,12 +6,15 @@ namespace AgentUsage;
 /// <summary>Rust 조회 코드가 윈도우에 맡기는 일</summary>
 public sealed class WindowsHost(AppPaths paths) : IUsageHost
 {
-    /// <summary>쿠키와 응답을 디스크나 메모리에 남기지 않는다.</summary>
+    /// <summary>
+    /// 쿠키와 응답을 디스크나 메모리에 남기지 않는다.
+    /// .NET의 기본 통신은 claude.ai가 늘 브라우저 확인 페이지로 돌려보내(2026-12-31) 윈도우에 든 WinHTTP로 보낸다.
+    /// </summary>
     private static readonly HttpClient Client = new(
-        new SocketsHttpHandler
+        new WinHttpHandler
         {
-            UseCookies = false, AutomaticDecompression = DecompressionMethods.All,
-            PooledConnectionLifetime = TimeSpan.FromMinutes(5),
+            CookieUsePolicy = CookieUsePolicy.IgnoreCookies, AutomaticDecompression = DecompressionMethods.All,
+            WindowsProxyUsePolicy = WindowsProxyUsePolicy.UseWinInetProxy,
         })
     { Timeout = Timeout.InfiniteTimeSpan };
 
@@ -25,10 +28,7 @@ public sealed class WindowsHost(AppPaths paths) : IUsageHost
 
     public async Task<HttpAnswer?> Http(HttpQuery query)
     {
-        using var request = new HttpRequestMessage(HttpMethod.Get, query.Url)
-        {
-            Version = HttpVersion.Version20, VersionPolicy = HttpVersionPolicy.RequestVersionOrLower,
-        };
+        using var request = new HttpRequestMessage(HttpMethod.Get, query.Url) { Version = HttpVersion.Version20 };
         foreach (var header in query.Headers.Where(header => header.Count == 2))
             request.Headers.TryAddWithoutValidation(header[0], header[1]);
         using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(query.TimeoutSeconds));
