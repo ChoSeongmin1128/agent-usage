@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDisplayName</key>
+	<string>$(AGENTUSAGE_APP_NAME)</string>
+	<key>CFBundleName</key>
+	<string>$(AGENTUSAGE_APP_NAME)</string>
+	<key>CFBundleAllowMixedLocalizations</key>
+	<true/>
+	<key>AgentUsageReleaseVersion</key>
+	<string>$(AGENTUSAGE_RELEASE_VERSION)</string>
+	<key>AgentUsageReleaseChannel</key>
+	<string>$(AGENTUSAGE_RELEASE_CHANNEL)</string>
+	<key>LSApplicationCategoryType</key>
+	<string>public.app-category.utilities</string>
+	<key>LSUIElement</key>
+	<true/>
+	<key>SUAllowsAutomaticUpdates</key>
+	<true/>
+	<key>SUAutomaticallyUpdate</key>
+	<true/>
+	<key>SUEnableAutomaticChecks</key>
+	<true/>
+	<key>SURequireSignedFeed</key>
+	<true/>
+	<key>SUVerifyUpdateBeforeExtraction</key>
+	<true/>
+	<key>SUSignedFeedFailureExpirationInterval</key>
+	<integer>1728000</integer>
+	<key>SUFeedURL</key>
+	<string>$(SUFeedURL)</string>
+	<key>SUPublicEDKey</key>
+	<string>$(SUPublicEDKey)</string>
+	<key>SUScheduledCheckInterval</key>
+	<integer>1800</integer>
+</dict>
+</plist>

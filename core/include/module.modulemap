@@ -1,0 +1,4 @@
+module AgentUsageCore {
+    header "agentusage_core.h"
+    export *
+}

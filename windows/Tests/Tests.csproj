@@ -1,0 +1,8 @@
+<Project Sdk="MSTest.Sdk/4.0.2">
+  <PropertyGroup>
+    <AssemblyName>AgentUsage.Tests</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Usage/Usage.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- 앱과 같은 폴더에 들어간다. 윈도우는 대소문자를 가리지 않아 AgentUsage.exe와 겹치지 않는 이름을 쓰고, 명령 이름은 패키지가 붙인다. -->
+    <AssemblyName>AgentUsage.CommandLine</AssemblyName>
+    <OutputType>Exe</OutputType>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Usage/Usage.csproj" />
+  </ItemGroup>
+</Project>

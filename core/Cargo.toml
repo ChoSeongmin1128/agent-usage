@@ -1,0 +1,33 @@
+[package]
+name = "agentusage-core"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[lib]
+name = "agentusage_core"
+crate-type = ["lib", "staticlib"]
+
+[dependencies]
+chrono = { version = "0.4", default-features = false, features = ["std", "clock"] }
+serde = { version = "1", features = ["derive"] }
+# 다른 프로그램의 설정 파일을 고쳐 쓸 때 항목의 순서를 지킨다.
+# 적은 시각을 다시 읽어 견주므로 소수도 적은 그대로 읽는다.
+serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
+sha2 = "0.10"
+unicode-normalization = "0.1"
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security", "Win32_Storage_FileSystem", "Win32_System_JobObjects", "Win32_System_Threading"] }
+
+[dev-dependencies]
+tempfile = "3"
+
+[profile.release]
+codegen-units = 1
+lto = true
+# 여기서 덜어 내면 macOS 27이 매크로 라이브러리를 읽지 못한다. 앱을 만들 때 Xcode가 덜어 낸다.
+strip = false

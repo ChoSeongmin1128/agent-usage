@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>AgentUsage.Usage</AssemblyName>
+    <CoreTarget>x86_64-pc-windows-msvc</CoreTarget>
+    <CoreOutput>$(ArtifactsPath)/core</CoreOutput>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.0" />
+    <InternalsVisibleTo Include="AgentUsage.Tests" />
+  </ItemGroup>
+  <!-- 바뀐 것이 없으면 cargo가 바로 끝낸다. -->
+  <Target Name="BuildCore" BeforeTargets="AssignTargetPaths" Condition="'$(DesignTimeBuild)' != 'true'">
+    <Exec Command="cargo rustc --quiet --release --locked --lib --crate-type cdylib --target $(CoreTarget) --target-dir &quot;$(CoreOutput)&quot;" WorkingDirectory="$(MSBuildThisFileDirectory)../../core" />
+    <ItemGroup>
+      <None Include="$(CoreOutput)/$(CoreTarget)/release/agentusage_core.dll" Link="agentusage_core.dll" CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
+</Project>

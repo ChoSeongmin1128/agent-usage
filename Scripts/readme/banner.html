@@ -1,0 +1,36 @@
+<!doctype html>
+<meta charset="utf-8">
+<!-- Scripts/render-readme.sh가 ?screens=<그림 폴더>&language=en|ko&theme=light|dark로 연다. -->
+<style>
+  @font-face { font-family: Pretendard; src: url(../../DesignAssets/Fonts/PretendardVariable.ttf); font-weight: 45 920; }
+  :root { --background: linear-gradient(110deg, #eff6f0, #cfe6d5); --title: #132019; --edge: #1e7b341f; --shadow: #1440203d; --bar: #ffffffd0; --line: #1320191f; --pressed: #1320191a; --panel-edge: transparent; }
+  [data-theme="dark"] { --background: linear-gradient(110deg, #101813, #1d3a27); --title: #f1f6f2; --edge: #6fcf862e; --shadow: #000000a0; --bar: #00000059; --line: #ffffff1f; --pressed: #ffffff26; --panel-edge: #ffffff30; }
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1280px; height: 480px; font-family: Pretendard, system-ui; -webkit-font-smoothing: antialiased; color: var(--title); }
+  .banner { position: relative; height: 480px; border-radius: 28px; overflow: hidden; background: var(--background); }
+  .banner::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1.5px var(--edge); }
+  .menu-bar { position: absolute; inset: 0 0 auto; height: 64px; background: var(--bar); box-shadow: 0 1px 0 var(--line); }
+  .item { position: absolute; right: 334px; transform: translateX(50%); top: 7px; height: 50px; padding: 7px 16px; border-radius: 12px; background: var(--pressed); }
+  .item img { display: block; height: 36px; }
+  .text { position: absolute; left: 72px; top: 118px; }
+  .name { display: flex; align-items: center; gap: 16px; font-size: 36px; font-weight: 700; letter-spacing: -.01em; }
+  .name svg { width: 62px; height: 62px; border-radius: 23%; background: linear-gradient(#363636, #121212); box-shadow: 0 10px 22px #0003, 0 0 0 1px var(--panel-edge); }
+  h1 { margin-top: 22px; font-size: 68px; font-weight: 760; line-height: 1.1; letter-spacing: -.032em; }
+  .popover { position: absolute; right: 84px; top: 20px; filter: drop-shadow(0 0 .6px var(--panel-edge)) drop-shadow(0 22px 34px var(--shadow)); }
+  .popover img { display: block; width: 500px; clip-path: inset(35px 0 0); }
+</style>
+<div class="banner">
+  <div class="menu-bar"><div class="item"><img id="numbers"></div></div>
+  <div class="text">
+    <div class="name"><svg viewBox="0 0 1024 1024"><rect x="298" y="246" width="110" height="274" rx="55" fill="#fff"/><rect x="616" y="246" width="110" height="274" rx="55" fill="#fff"/><rect x="164" y="648" width="696" height="154" rx="77" fill="#fff" opacity=".15"/><rect x="164" y="648" width="462" height="154" rx="77" fill="#5cd16b"/></svg>AgentUsage</div>
+    <h1 id="title"></h1>
+  </div>
+  <div class="popover"><img id="popover"></div>
+</div>
+<script>
+  const asked = new URLSearchParams(location.search), [screens, language, theme] = ["screens", "language", "theme"].map(name => asked.get(name));
+  document.documentElement.dataset.theme = theme;
+  title.innerHTML = { en: "Know what’s left<br>before you hit<br>the limit.", ko: "한도에 걸리기 전에<br>남은 양을 확인" }[language];
+  numbers.src = `file://${screens}/readmeClaude-${language}/menubar-${theme}.png`;
+  popover.src = `file://${screens}/readmeClaude-${language}/regular-${theme}.png`;
+</script>

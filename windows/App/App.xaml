@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Application x:Class="AgentUsage.App" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
+      </ResourceDictionary.MergedDictionaries>
+      <!-- 맥 앱과 같은 글꼴. 단추와 메뉴는 앞의 이름으로, 코드에서 만드는 글은 뒤의 스타일로 받는다. -->
+      <FontFamily x:Key="ContentControlThemeFontFamily">ms-appx:///Assets/PretendardVariable.ttf#Pretendard Variable</FontFamily>
+      <Style TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource ContentControlThemeFontFamily}" />
+      </Style>
+    </ResourceDictionary>
+  </Application.Resources>
+</Application>

@@ -1,0 +1,707 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		E25000012F90000000AA0001 /* LICENSE in Resources */ = {isa = PBXBuildFile; fileRef = E25000032F90000000AA0001 /* LICENSE */; };
+		E25000022F90000000AA0001 /* THIRD_PARTY_NOTICES.md in Resources */ = {isa = PBXBuildFile; fileRef = E25000042F90000000AA0001 /* THIRD_PARTY_NOTICES.md */; };
+		E25000062F90000000AA0001 /* PretendardVariable.ttf in Resources */ = {isa = PBXBuildFile; fileRef = E25000052F90000000AA0001 /* PretendardVariable.ttf */; };
+		E25000072F90000000AA0001 /* PretendardVariable.ttf in Resources */ = {isa = PBXBuildFile; fileRef = E25000052F90000000AA0001 /* PretendardVariable.ttf */; };
+		A1B2C3D42F3C72330029D266 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = A1B2C3D62F3C72330029D266 /* Sparkle */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		D1E100012F70000100AA0001 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 3E5CA4562F3C72330029D266 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 3E5CA45D2F3C72330029D266;
+			remoteInfo = AgentUsage;
+		};
+		E290000A2FA1000000AA0001 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 3E5CA4562F3C72330029D266 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = E29000012FA1000000AA0001;
+			remoteInfo = AgentUsageSettingsTestHost;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		E25000032F90000000AA0001 /* LICENSE */ = {isa = PBXFileReference; lastKnownFileType = text; path = LICENSE; sourceTree = "<group>"; };
+		E25000042F90000000AA0001 /* THIRD_PARTY_NOTICES.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = THIRD_PARTY_NOTICES.md; sourceTree = "<group>"; };
+		E25000052F90000000AA0001 /* PretendardVariable.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = PretendardVariable.ttf; path = DesignAssets/Fonts/PretendardVariable.ttf; sourceTree = "<group>"; };
+		3E5CA45E2F3C72330029D266 /* AgentUsage.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AgentUsage.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B4A000012F5000010029D266 /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Release.xcconfig; sourceTree = "<group>"; };
+		D1E100022F70000100AA0001 /* AgentUsageTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AgentUsageTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		E29000022FA1000000AA0001 /* AgentUsageSettingsTestHost.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AgentUsageSettingsTestHost.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		3E5CA4FF2F3C72330029D266 /* Exceptions for "AgentUsage" folder in "AgentUsage" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 3E5CA45D2F3C72330029D266 /* AgentUsage */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		3E5CA4602F3C72330029D266 /* AgentUsage */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				3E5CA4FF2F3C72330029D266 /* Exceptions for "AgentUsage" folder in "AgentUsage" target */,
+			);
+			path = AgentUsage;
+			sourceTree = "<group>";
+		};
+		D1E100032F70000100AA0001 /* AgentUsageTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = AgentUsageTests;
+			sourceTree = "<group>";
+		};
+		E29000032FA1000000AA0001 /* AgentUsageSettingsTestHost */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = AgentUsageSettingsTestHost;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		3E5CA45B2F3C72330029D266 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A1B2C3D42F3C72330029D266 /* Sparkle in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D1E100042F70000100AA0001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E29000062FA1000000AA0001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		3E5CA4552F3C72330029D266 = {
+			isa = PBXGroup;
+			children = (
+				B4A000022F5000010029D266 /* Config */,
+				E25000032F90000000AA0001 /* LICENSE */,
+				E25000042F90000000AA0001 /* THIRD_PARTY_NOTICES.md */,
+				E25000052F90000000AA0001 /* PretendardVariable.ttf */,
+				3E5CA4602F3C72330029D266 /* AgentUsage */,
+				D1E100032F70000100AA0001 /* AgentUsageTests */,
+				E29000032FA1000000AA0001 /* AgentUsageSettingsTestHost */,
+				3E5CA45F2F3C72330029D266 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		3E5CA45F2F3C72330029D266 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				3E5CA45E2F3C72330029D266 /* AgentUsage.app */,
+				D1E100022F70000100AA0001 /* AgentUsageTests.xctest */,
+				E29000022FA1000000AA0001 /* AgentUsageSettingsTestHost.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		B4A000022F5000010029D266 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				B4A000012F5000010029D266 /* Release.xcconfig */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		3E5CA45D2F3C72330029D266 /* AgentUsage */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 3E5CA4692F3C72340029D266 /* Build configuration list for PBXNativeTarget "AgentUsage" */;
+			buildPhases = (
+				C0DE00012FB0000000AA0001 /* Build Rust core */,
+				3E5CA45A2F3C72330029D266 /* Sources */,
+				3E5CA45B2F3C72330029D266 /* Frameworks */,
+				3E5CA45C2F3C72330029D266 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				3E5CA4602F3C72330029D266 /* AgentUsage */,
+			);
+			name = AgentUsage;
+			packageProductDependencies = (
+				A1B2C3D62F3C72330029D266 /* Sparkle */,
+			);
+			productName = AgentUsage;
+			productReference = 3E5CA45E2F3C72330029D266 /* AgentUsage.app */;
+			productType = "com.apple.product-type.application";
+		};
+		D1E100052F70000100AA0001 /* AgentUsageTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D1E1000B2F70000100AA0001 /* Build configuration list for PBXNativeTarget "AgentUsageTests" */;
+			buildPhases = (
+				D1E100082F70000100AA0001 /* Sources */,
+				D1E100042F70000100AA0001 /* Frameworks */,
+				D1E100072F70000100AA0001 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				D1E100062F70000100AA0001 /* PBXTargetDependency */,
+				E290000B2FA1000000AA0001 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				D1E100032F70000100AA0001 /* AgentUsageTests */,
+			);
+			name = AgentUsageTests;
+			packageProductDependencies = (
+			);
+			productName = AgentUsageTests;
+			productReference = D1E100022F70000100AA0001 /* AgentUsageTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		E29000012FA1000000AA0001 /* AgentUsageSettingsTestHost */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E29000042FA1000000AA0001 /* Build configuration list for PBXNativeTarget "AgentUsageSettingsTestHost" */;
+			buildPhases = (
+				E29000052FA1000000AA0001 /* Sources */,
+				E29000062FA1000000AA0001 /* Frameworks */,
+				E29000072FA1000000AA0001 /* Resources */,
+			);
+			buildRules = ();
+			dependencies = ();
+			fileSystemSynchronizedGroups = (
+				E29000032FA1000000AA0001 /* AgentUsageSettingsTestHost */,
+			);
+			name = AgentUsageSettingsTestHost;
+			packageProductDependencies = ();
+			productName = AgentUsageSettingsTestHost;
+			productReference = E29000022FA1000000AA0001 /* AgentUsageSettingsTestHost.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		3E5CA4562F3C72330029D266 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2620;
+				LastUpgradeCheck = 2620;
+				TargetAttributes = {
+					3E5CA45D2F3C72330029D266 = {
+						CreatedOnToolsVersion = 26.2;
+					};
+					D1E100052F70000100AA0001 = {
+						CreatedOnToolsVersion = 26.2;
+						TestTargetID = E29000012FA1000000AA0001;
+					};
+				};
+			};
+			buildConfigurationList = 3E5CA4592F3C72330029D266 /* Build configuration list for PBXProject "AgentUsage" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				ko,
+				Base,
+			);
+			mainGroup = 3E5CA4552F3C72330029D266;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				A1B2C3D52F3C72330029D266 /* XCRemoteSwiftPackageReference "Sparkle" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 3E5CA45F2F3C72330029D266 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				3E5CA45D2F3C72330029D266 /* AgentUsage */,
+				D1E100052F70000100AA0001 /* AgentUsageTests */,
+				E29000012FA1000000AA0001 /* AgentUsageSettingsTestHost */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		3E5CA45C2F3C72330029D266 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E25000012F90000000AA0001 /* LICENSE in Resources */,
+				E25000022F90000000AA0001 /* THIRD_PARTY_NOTICES.md in Resources */,
+				E25000062F90000000AA0001 /* PretendardVariable.ttf in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D1E100072F70000100AA0001 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E29000072FA1000000AA0001 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E25000072F90000000AA0001 /* PretendardVariable.ttf in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		C0DE00012FB0000000AA0001 /* Build Rust core */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+			);
+			name = "Build Rust core";
+			outputPaths = (
+				"$(OBJROOT)/agentusage-core/aarch64-apple-darwin/release/libagentusage_core.a",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/bash;
+			shellScript = "\"$SRCROOT/Scripts/build-core.sh\"\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		3E5CA45A2F3C72330029D266 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D1E100082F70000100AA0001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E29000052FA1000000AA0001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		D1E100062F70000100AA0001 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 3E5CA45D2F3C72330029D266 /* AgentUsage */;
+			targetProxy = D1E100012F70000100AA0001 /* PBXContainerItemProxy */;
+		};
+		E290000B2FA1000000AA0001 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = E29000012FA1000000AA0001 /* AgentUsageSettingsTestHost */;
+			targetProxy = E290000A2FA1000000AA0001 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		3E5CA4672F3C72340029D266 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				SWIFT_INCLUDE_PATHS = "$(SRCROOT)/core/include";
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				ARCHS = arm64;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		3E5CA4682F3C72340029D266 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = B4A000012F5000010029D266 /* Release.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				SWIFT_INCLUDE_PATHS = "$(SRCROOT)/core/include";
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				ARCHS = arm64;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+			};
+			name = Release;
+		};
+		3E5CA46A2F3C72340029D266 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				AGENTUSAGE_APP_NAME = AgentUsage;
+				AGENTUSAGE_RELEASE_CHANNEL = prod;
+				CODE_SIGN_ENTITLEMENTS = AgentUsage/AgentUsage.entitlements;
+				CODE_SIGN_IDENTITY = "Developer ID Application: SEONGMIN CHO (5YG4V2PLZV)";
+				CODE_SIGN_STYLE = Manual;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 13;
+				DEVELOPMENT_TEAM = 5YG4V2PLZV;
+				ENABLE_APP_SANDBOX = NO;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				LIBRARY_SEARCH_PATHS = "$(OBJROOT)/agentusage-core/aarch64-apple-darwin/release";
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-lagentusage_core",
+				);
+				ENABLE_PREVIEWS = YES;
+				ENABLE_USER_SELECTED_FILES = readonly;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = AgentUsage/Info.plist;
+				INFOPLIST_KEY_LSUIElement = YES;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2026 AgentUsage contributors";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.seongmin.AgentUsage;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		3E5CA46B2F3C72340029D266 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = B4A000012F5000010029D266 /* Release.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				AGENTUSAGE_APP_NAME = AgentUsage;
+				AGENTUSAGE_RELEASE_CHANNEL = prod;
+				CODE_SIGN_ENTITLEMENTS = AgentUsage/AgentUsage.entitlements;
+				CODE_SIGN_IDENTITY = "Developer ID Application: SEONGMIN CHO (5YG4V2PLZV)";
+				CODE_SIGN_STYLE = Manual;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 13;
+				DEVELOPMENT_TEAM = 5YG4V2PLZV;
+				ENABLE_APP_SANDBOX = NO;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				LIBRARY_SEARCH_PATHS = "$(OBJROOT)/agentusage-core/aarch64-apple-darwin/release";
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-lagentusage_core",
+				);
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_PREVIEWS = YES;
+				ENABLE_USER_SELECTED_FILES = readonly;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = AgentUsage/Info.plist;
+				INFOPLIST_KEY_LSUIElement = YES;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2026 AgentUsage contributors";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 1.0.0;
+				OTHER_CODE_SIGN_FLAGS = "--timestamp";
+				PRODUCT_BUNDLE_IDENTIFIER = com.seongmin.AgentUsage;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		D1E100092F70000100AA0001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 13;
+				GENERATE_INFOPLIST_FILE = YES;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/AgentUsageSettingsTestHost.app/Contents/MacOS/AgentUsageSettingsTestHost";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(BUILT_PRODUCTS_DIR)/AgentUsage.app/Contents/MacOS",
+					"$(BUILT_PRODUCTS_DIR)/AgentUsage.app/Contents/Frameworks",
+					"@loader_path/../../../AgentUsage.app/Contents/MacOS",
+					"@loader_path/../../../AgentUsage.app/Contents/Frameworks",
+				);
+				ARCHS = arm64;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.0.0;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"$(BUILT_PRODUCTS_DIR)/AgentUsage.app/Contents/MacOS/AgentUsage.debug.dylib",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.seongmin.AgentUsageTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		D1E1000A2F70000100AA0001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 13;
+				GENERATE_INFOPLIST_FILE = YES;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/AgentUsageSettingsTestHost.app/Contents/MacOS/AgentUsageSettingsTestHost";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(BUILT_PRODUCTS_DIR)/AgentUsage.app/Contents/MacOS",
+					"$(BUILT_PRODUCTS_DIR)/AgentUsage.app/Contents/Frameworks",
+					"@loader_path/../../../AgentUsage.app/Contents/MacOS",
+					"@loader_path/../../../AgentUsage.app/Contents/Frameworks",
+				);
+				ARCHS = arm64;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.0.0;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"$(BUILT_PRODUCTS_DIR)/AgentUsage.app/Contents/MacOS/AgentUsage.debug.dylib",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.seongmin.AgentUsageTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		E29000082FA1000000AA0001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 13;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_LSUIElement = YES;
+				INFOPLIST_KEY_NSPrincipalClass = NSApplication;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+				ARCHS = arm64;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.seongmin.AgentUsage.SettingsTestHost;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		E29000092FA1000000AA0001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 13;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_LSUIElement = YES;
+				INFOPLIST_KEY_NSPrincipalClass = NSApplication;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+				ARCHS = arm64;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.seongmin.AgentUsage.SettingsTestHost;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		3E5CA4592F3C72330029D266 /* Build configuration list for PBXProject "AgentUsage" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3E5CA4672F3C72340029D266 /* Debug */,
+				3E5CA4682F3C72340029D266 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		3E5CA4692F3C72340029D266 /* Build configuration list for PBXNativeTarget "AgentUsage" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3E5CA46A2F3C72340029D266 /* Debug */,
+				3E5CA46B2F3C72340029D266 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		D1E1000B2F70000100AA0001 /* Build configuration list for PBXNativeTarget "AgentUsageTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D1E100092F70000100AA0001 /* Debug */,
+				D1E1000A2F70000100AA0001 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		E29000042FA1000000AA0001 /* Build configuration list for PBXNativeTarget "AgentUsageSettingsTestHost" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E29000082FA1000000AA0001 /* Debug */,
+				E29000092FA1000000AA0001 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		A1B2C3D52F3C72330029D266 /* XCRemoteSwiftPackageReference "Sparkle" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/sparkle-project/Sparkle";
+			requirement = {
+				kind = exactVersion;
+				version = 2.10.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		A1B2C3D62F3C72330029D266 /* Sparkle */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A1B2C3D52F3C72330029D266 /* XCRemoteSwiftPackageReference "Sparkle" */;
+			productName = Sparkle;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 3E5CA4562F3C72330029D266 /* Project object */;
+}

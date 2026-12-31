@@ -1,0 +1,9 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+  </Configurations>
+  <Project Path="Usage/Usage.csproj" />
+  <Project Path="App/App.csproj" />
+  <Project Path="CommandLine/CommandLine.csproj" />
+  <Project Path="Tests/Tests.csproj" />
+</Solution>

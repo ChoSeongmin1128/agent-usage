@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Microsoft Store에 올리는 패키지. {}로 감싼 값은 App.csproj가 넣는다. 이름과 게시자는 스토어에 등록할 때 정해진다. -->
+<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:uap5="http://schemas.microsoft.com/appx/manifest/uap/windows10/5"
+  xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
+  xmlns:desktop4="http://schemas.microsoft.com/appx/manifest/desktop/windows10/4"
+  xmlns:com="http://schemas.microsoft.com/appx/manifest/com/windows10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap uap5 desktop desktop4 com rescap">
+  <Identity Name="{Identity}" Publisher="{Publisher}" Version="{Version}.0" />
+  <Properties>
+    <DisplayName>{Name}</DisplayName>
+    <PublisherDisplayName>{PublisherName}</PublisherDisplayName>
+    <Logo>Package\StoreLogo.png</Logo>
+  </Properties>
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.22000.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+  <Resources>
+    <Resource Language="en-US" />
+    <Resource Language="ko-KR" />
+  </Resources>
+  <Applications>
+    <Application Id="App" Executable="{Name}.exe" EntryPoint="Windows.FullTrustApplication" desktop4:SupportsMultipleInstances="true">
+      <uap:VisualElements DisplayName="{Name}" Description="Remaining usage for Claude, Codex, and Antigravity" BackgroundColor="transparent"
+        Square150x150Logo="Package\Tile.png" Square44x44Logo="Package\AppList.png" />
+      <Extensions>
+        <uap5:Extension Category="windows.startupTask" Executable="{Name}.exe" EntryPoint="Windows.FullTrustApplication">
+          <uap5:StartupTask TaskId="AgentUsage" Enabled="false" DisplayName="{Name}" />
+        </uap5:Extension>
+        <!-- 설치하면 터미널에서 바로 쓸 수 있다. PATH는 바꾸지 않는다. -->
+        <uap5:Extension Category="windows.appExecutionAlias" Executable="AgentUsage.CommandLine.exe" EntryPoint="Windows.FullTrustApplication">
+          <uap5:AppExecutionAlias desktop4:Subsystem="console">
+            <uap5:ExecutionAlias Alias="{Command}.exe" />
+          </uap5:AppExecutionAlias>
+        </uap5:Extension>
+        <desktop:Extension Category="windows.toastNotificationActivation">
+          <desktop:ToastNotificationActivation ToastActivatorCLSID="{Activator}" />
+        </desktop:Extension>
+        <com:Extension Category="windows.comServer">
+          <com:ComServer>
+            <com:ExeServer Executable="{Name}.exe" DisplayName="{Name}" Arguments="----AppNotificationActivated:">
+              <com:Class Id="{Activator}" />
+            </com:ExeServer>
+          </com:ComServer>
+        </com:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+  <Capabilities>
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>

@@ -1,0 +1,26 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.22000.0</SupportedOSPlatformVersion>
+    <Platforms>x64</Platforms>
+    <PlatformTarget>x64</PlatformTarget>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest</AnalysisLevel>
+    <RootNamespace>AgentUsage</RootNamespace>
+    <ArtifactsPath>$(MSBuildThisFileDirectory)artifacts</ArtifactsPath>
+    <!-- 오류 기록에 줄 번호가 남게 기호를 함께 넣는다. -->
+    <DebugType>embedded</DebugType>
+    <NeutralLanguage>en-US</NeutralLanguage>
+    <SatelliteResourceLanguages>ko;en-US</SatelliteResourceLanguages>
+    <Version>1.0.0</Version>
+    <!-- 운영판과 시험판은 설정과 기록을 따로 둔다. -->
+    <Channel Condition="'$(Channel)' == ''">staging</Channel>
+    <DefineConstants Condition="'$(Channel)' == 'staging'">$(DefineConstants);STAGING</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Using Include="AgentUsage.Words" Static="true" />
+  </ItemGroup>
+</Project>

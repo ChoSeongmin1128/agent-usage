@@ -1,0 +1,110 @@
+# Xcode
+#
+# gitignore contributors: remember to update Global/Xcode.gitignore, Objective-C.gitignore & Swift.gitignore
+
+## User settings
+xcuserdata/
+
+## compatibility with Xcode 8 and earlier (ignoring not required starting Xcode 9)
+*.xcscmblueprint
+*.xccheckout
+
+## compatibility with Xcode 3 and earlier (ignoring not required starting Xcode 4)
+build/
+DerivedData/
+*.moved-aside
+*.pbxuser
+!default.pbxuser
+*.mode1v3
+!default.mode1v3
+*.mode2v3
+!default.mode2v3
+*.perspectivev3
+!default.perspectivev3
+
+## Obj-C/Swift specific
+*.hmap
+
+## App packaging
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+## Playgrounds
+timeline.xctimeline
+playground.xcworkspace
+
+# Swift Package Manager
+#
+.build/
+.swiftpm/
+
+# Python
+__pycache__/
+*.py[cod]
+
+# CocoaPods
+#
+Pods/
+
+# Carthage
+#
+Carthage/Build/
+
+# Accio dependency management
+Dependencies/
+.accio/
+
+# fastlane
+#
+fastlane/report.xml
+fastlane/Preview.html
+fastlane/screenshots/**/*.png
+fastlane/test_output
+
+# Code Injection
+#
+iOSInjectionProject/
+
+# macOS
+.DS_Store
+
+# Local agent/tool worktrees
+.claude/
+
+# Local release artifacts
+AgentUsage.zip
+AgentUsage.dmg
+*.dmg
+*.pkg
+*.xcarchive
+*.notarylog
+
+# Local Sparkle release overrides
+Config/Sparkle.release.local.xcconfig
+Config/*.local.xcconfig
+
+# Local secrets, personal machine config, and maintainer documentation
+.env
+.env.*
+*.local
+*.local.*
+*.secret
+*.secrets
+secrets/
+*.p8
+AuthKey_*.p8
+*.p12
+*.mobileprovision
+
+# Private project notes and work files
+/.local
+/.work/
+/HANDOFF.md
+/AGENTS.md
+
+# Rust
+/core/target/
+
+# Windows
+/windows/artifacts/

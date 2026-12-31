@@ -1,0 +1,6 @@
+#!/bin/sh
+# 앱의 실행 파일을 명령줄 도구로 부른다. 링크로 불려도 앱 안의 자기 자리를 찾는다.
+contents=$(dirname "$(readlink -f "$0")")/..
+# 시험판은 실행 파일의 이름이 다르다.
+name=$(/usr/libexec/PlistBuddy -c "Print :CFBundleExecutable" "$contents/Info.plist")
+exec "$contents/MacOS/$name" --command-line "$@"
