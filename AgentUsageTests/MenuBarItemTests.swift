@@ -28,6 +28,28 @@ final class MenuBarItemTests: XCTestCase {
         hover.close()
     }
 
+    /// 두 줄로 접힌 장애 문구가 창 아래에서 잘리지 않아야 한다. 처음부터 길 때와 떠 있는 동안 길어질 때 모두.
+    func testTheHoverPanelMakesRoomForAWrappedIssue() async throws {
+        let model = HoverModel()
+        let windows = OffscreenWindows()
+        let hover = HoverPanel(rootView: HoverContent(model: model), windows: windows)
+        model.rows = HoverModel.rows(1)
+        func height(_ summary: String) async throws -> CGFloat {
+            let page = try XCTUnwrap(URL(string: "https://example.com"))
+            model.issues = [.claude: ServiceIssue(summary: summary, page: page)]
+            if !hover.isOpen { hover.show(below: NSRect(x: 600, y: 860, width: 60, height: 24)) }
+            try await Task.sleep(for: .milliseconds(100))
+            return try XCTUnwrap(windows.panel).frame.height
+        }
+        let long = "Some purchases in the iOS app failed or were delayed for a while"
+        let openedLong = try await height(long)
+        let oneLine = try await height("Delayed")
+        let grownLong = try await height(long)
+        XCTAssertGreaterThan(openedLong, oneLine + 10)
+        XCTAssertEqual(grownLong, openedLong)
+        hover.close()
+    }
+
     func testTheHoverPanelStaysOnTheScreen() {
         let screen = NSRect(x: 0, y: 0, width: 1_000, height: 775)
         func origin(_ x: CGFloat) -> NSPoint {
@@ -85,6 +107,7 @@ final class MenuBarItemTests: XCTestCase {
 @Observable
 private final class HoverModel {
     var rows: [AccountRow] = []
+    var issues: [UsageService: ServiceIssue] = [:]
 
     /// 계정 수, 이름 길이, 읽지 못한 까닭이 달라져 크기가 매번 바뀐다.
     static func rows(_ turn: Int) -> [AccountRow] {
@@ -109,5 +132,5 @@ private final class HoverModel {
 
 private struct HoverContent: View {
     let model: HoverModel
-    var body: some View { HoverSummary(rows: model.rows, preferences: AppPreferences()) }
+    var body: some View { HoverSummary(rows: model.rows, preferences: AppPreferences(), issues: model.issues) }
 }
