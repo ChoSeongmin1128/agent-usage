@@ -4,10 +4,10 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
     <channel>
         <title>AgentUsage-stg</title>
         <item>
-            <title>1.0.0-stg.1</title>
-            <pubDate>Thu, 31 Dec 2026 13:21:02 +0000</pubDate>
-            <sparkle:version>13</sparkle:version>
-            <sparkle:shortVersionString>1.0.0-stg.1</sparkle:shortVersionString>
+            <title>1.0.0-stg.2</title>
+            <pubDate>Thu, 31 Dec 2026 20:04:38 +0000</pubDate>
+            <sparkle:version>14</sparkle:version>
+            <sparkle:shortVersionString>1.0.0-stg.2</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
             <description sparkle:format="plain-text">The first version of AgentUsage, the app that replaces ClaudeUsage. It runs on Apple silicon Macs with macOS 26 or later and on 64-bit Windows 11.
@@ -34,10 +34,10 @@ ClaudeUsage를 잇는 새 앱 AgentUsage의 첫 버전입니다. macOS 26 이상
 - 한국어와 영어를 지원하고 시스템 언어를 따릅니다.
 - Mac에서는 ClaudeUsage의 설정, 계정 이름, 웹 로그인을 가져올 수 있습니다.
 </description>
-            <enclosure url="https://github.com/ChoSeongmin1128/agent-usage/releases/download/v1.0.0-stg.1/AgentUsage.dmg" length="8998227" type="application/octet-stream" sparkle:edSignature="tzSaQ4uqgWmXSCxczYxOpHzrfyVd+Q5Yath0u4UCT724xvkU6EJjjAeA2n0tsXinrJmIV/wgxk4Kcv4sAGJrCw=="></enclosure>
+            <enclosure url="https://github.com/ChoSeongmin1128/agent-usage/releases/download/v1.0.0-stg.2/AgentUsage.dmg" length="8998786" type="application/octet-stream" sparkle:edSignature="D06PYQyDEz0FfJCW4gC5iu4YcxBnoqIOzUsBozQfb8hW0KB7tKkOyDoWTr74wpfSs7VdAlYlI8ZmYjCNBFlHDg=="></enclosure>
         </item>
     </channel>
 </rss><!-- sparkle-signatures:
-edSignature: ZRz+lgKugs43t77fn0xQ9OOvtV02/PM7oRJlKlBBLsmJ9BSOZfcjZ5XVhhtGNQjE8R1jPwRnaYVoLD93CjKlAQ==
+edSignature: MFict2oz2k75TFZB5Nc2ZXGLZDFhKmf46ia2AMmPiKrwJcHiqB+qOyQtiSooWMLLEn5N75bOFf/GWDzY7XjCCQ==
 length: 3457
 -->
