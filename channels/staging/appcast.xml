@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?><!-- sparkle-sign-warning:
+IMPORTANT: This file was signed by Sparkle. Any modifications to this file requires re-signing this file with generate_appcast or sign_update! The signed signature will be embedded at the end of this file.
+--><rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
+    <channel>
+        <title>AgentUsage-stg</title>
+        <item>
+            <title>1.0.0-stg.1</title>
+            <pubDate>Thu, 31 Dec 2026 13:21:02 +0000</pubDate>
+            <sparkle:version>13</sparkle:version>
+            <sparkle:shortVersionString>1.0.0-stg.1</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <description sparkle:format="plain-text">The first version of AgentUsage, the app that replaces ClaudeUsage. It runs on Apple silicon Macs with macOS 26 or later and on 64-bit Windows 11.
+
+- Shows the 5-hour and weekly limits of your Claude, Codex, and Antigravity accounts in the Mac menu bar or the Windows taskbar.
+- Four popover styles: Compact, Regular, Continuous, and Table. On Windows, you can keep the popover on screen as a small window.
+- Finds the CLI logins already on your computer, and lets you sign in to more accounts in the app. If the Codex or Antigravity CLI isn't installed, it's installed first.
+- Switches the login that Claude Code or Codex uses in the terminal. MCP server logins stay where they are.
+- Alerts you when a limit runs low or resets, and shows service incidents.
+- The `agentusage` command shows usage and changes settings and accounts, even when the app is closed. The app asks you before anything that's hard to undo.
+- English and Korean, following your system language.
+- Imports settings, account names, and web logins from ClaudeUsage on a Mac.
+
+---
+
+ClaudeUsage를 잇는 새 앱 AgentUsage의 첫 버전입니다. macOS 26 이상의 Apple Silicon Mac과 64비트 Windows 11에서 씁니다.
+
+- Claude, Codex, Antigravity 계정의 5시간과 주간 한도를 Mac 메뉴바나 Windows 작업 표시줄에 보여 줍니다.
+- 팝오버는 간소화, 일반, 이어 보기, 한 표 가운데 고릅니다. Windows에서는 작은 창으로 떼어 화면에 띄워 둘 수 있습니다.
+- 이 컴퓨터의 CLI 로그인을 자동으로 찾고, 다른 계정은 앱에서 로그인합니다. Codex나 Antigravity CLI가 없으면 설치부터 합니다.
+- 터미널의 Claude Code나 Codex가 쓰는 로그인을 바꿉니다. MCP 서버의 로그인은 그대로 둡니다.
+- 남은 양이 줄거나 한도가 초기화되면 알리고, 서비스 장애도 보여 줍니다.
+- `agentusage` 명령으로 사용량을 보고 설정과 계정을 바꿉니다. 앱이 꺼져 있어도 되고, 되돌리기 어려운 일은 앱이 확인을 받습니다.
+- 한국어와 영어를 지원하고 시스템 언어를 따릅니다.
+- Mac에서는 ClaudeUsage의 설정, 계정 이름, 웹 로그인을 가져올 수 있습니다.
+</description>
+            <enclosure url="https://github.com/ChoSeongmin1128/agent-usage/releases/download/v1.0.0-stg.1/AgentUsage.dmg" length="8998227" type="application/octet-stream" sparkle:edSignature="tzSaQ4uqgWmXSCxczYxOpHzrfyVd+Q5Yath0u4UCT724xvkU6EJjjAeA2n0tsXinrJmIV/wgxk4Kcv4sAGJrCw=="></enclosure>
+        </item>
+    </channel>
+</rss><!-- sparkle-signatures:
+edSignature: ZRz+lgKugs43t77fn0xQ9OOvtV02/PM7oRJlKlBBLsmJ9BSOZfcjZ5XVhhtGNQjE8R1jPwRnaYVoLD93CjKlAQ==
+length: 3457
+-->
