@@ -25,7 +25,8 @@ final class UserFlowTests: XCTestCase {
         user.isNew = true
         await launchWithTwoAccounts()
         await user.settle("저절로 열림") { user.popover.isOpen && user.shows("모양과 알림 고르기") }
-        XCTAssertTrue(user.shows("80%"))
+        // 첫 조회가 끝나는 것과 화면에 그려지는 것은 때가 다르다.
+        await user.settle("첫 값") { user.shows("80%") }
         XCTAssertEqual(user.notifications.permissionRequests, 0, "앱을 보기 전에는 묻지 않음")
         await user.press("Mac에 로그인하면 자동 시작")
         XCTAssertEqual(user.loginItem.status, .enabled)
