@@ -295,6 +295,15 @@ final class UserFlowTests: XCTestCase {
         XCTAssertNil(user.handoff, "나머지는 옮겼으므로 ClaudeUsage는 끝남")
     }
 
+    func testAKeyClaudeUsageCouldNotReadIsNotAskedFor() async {
+        user.addClaude("a", used: 20)
+        handOver()
+        user.handoff?.sessionKeys = [:]
+        await user.launch()
+        await user.settle("못 가져온 로그인을 알림") { user.windows.asked.last?.message.contains("웹 로그인 1개") == true }
+        XCTAssertEqual(user.importedKeys, [:])
+    }
+
     // MARK: - 팝오버 여닫기
 
     func testClickingTheItemOpensAndClosesEveryTime() async {

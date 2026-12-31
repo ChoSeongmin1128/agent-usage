@@ -206,12 +206,17 @@ final class AccountActions {
     }
 
     /// 가져오지 못한 웹 로그인이 있으면 사용자에게 알릴 말을 돌려준다.
-    private func adopt(_ imported: ClaudeUsageImport, sessionKeys: [String: String] = [:]) async -> String? {
+    /// - Parameter sessionKeys: 넘겨받은 키. 있으면 빠진 로그인의 Keychain 접근을 사용자에게 묻지 않는다.
+    private func adopt(_ imported: ClaudeUsageImport, sessionKeys: [String: String]? = nil) async -> String? {
         preferences.current = imported.preferences
         var (failed, isOffline) = (0, false)
         for login in imported.webLogins {
+            if let sessionKeys, sessionKeys[login.id] == nil {
+                failed += 1
+                continue
+            }
             do {
-                try await services.connectImported(login, sessionKeys[login.id])
+                try await services.connectImported(login, sessionKeys?[login.id])
             } catch {
                 failed += 1
                 if (error as? WebLoginRefusal)?.isOffline == true { isOffline = true }
