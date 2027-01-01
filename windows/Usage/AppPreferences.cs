@@ -8,7 +8,7 @@ namespace AgentUsage;
 public enum BarShape { Ring, Battery, Bar, Number }
 
 [JsonConverter(typeof(SnakeCaseEnumConverter<PopoverPreset>))]
-public enum PopoverPreset { Compact, Regular, Continuous, Table }
+public enum PopoverPreset { Compact, Regular, Continuous, Table, Ring, Strip }
 
 /// <summary>사용자가 고른 표시 방식. 서비스와 계정을 가리지 않고 똑같이 적용한다.</summary>
 public sealed record AppPreferences
@@ -23,6 +23,7 @@ public sealed record AppPreferences
     /// <summary>고르지 않은 계정을 작은 막대로 보인다.</summary>
     public bool ShowsOtherAccountsInBar { get; init; }
 
+    /// <summary>처음 켠 사람에게는 <see cref="PreferenceStore.Open"/>이 한 표를 고른다. 이 값은 한 번도 고르지 않고 쓰던 사람의 것이라 바꾸지 않는다.</summary>
     public PopoverPreset PopoverPreset { get; init; } = PopoverPreset.Compact;
     public IReadOnlyList<ScreenItem> PopoverItems { get; init; } = Enum.GetValues<ScreenItem>();
 
@@ -55,6 +56,22 @@ public sealed class PreferenceStore(string file)
     public AppPreferences Current { get; private set; } = Read(file);
 
     public event Action? Changed;
+
+    /// <summary>앱이 켜질 때 다른 것이 폴더를 만들기 전에 부른다. 폴더가 없으면 처음 켠 것이다.</summary>
+    public static PreferenceStore Open(AppPaths paths)
+    {
+        var isNew = !Directory.Exists(paths.Data);
+        var store = new PreferenceStore(paths.Preferences);
+        if (!isNew) return store;
+        try
+        {
+            store.Change(preferences => preferences with { PopoverPreset = PopoverPreset.Table });
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+        }
+        return store;
+    }
 
     public void Change(Func<AppPreferences, AppPreferences> change)
     {

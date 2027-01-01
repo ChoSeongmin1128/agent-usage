@@ -200,6 +200,8 @@ pub struct Row {
     pub summary_note: Option<SummaryNote>,
     /// 표에서 이름 아래에 쓰는 상태나 모델별 한도와 초기화권
     pub table_note: Option<String>,
+    /// 모델별 한도까지 쓸 자리가 없는 모양에서 이름 옆에 쓰는 상태나 초기화권
+    pub brief_note: Option<String>,
     /// 표의 한 줄을 읽어 주는 글. 칸 이름은 제목 줄에만 있어 소리로 들으면 숫자만 남는다.
     pub table_spoken: String,
     pub bar: Bar,
@@ -298,6 +300,7 @@ impl View<'_> {
             weekly: weekly.map(|limit| self.gauge(limit)),
             summary_note: self.summary_note(),
             table_note: self.table_note(),
+            brief_note: self.note().or_else(|| self.credits_mark()),
             table_spoken: self.table_spoken(five_hour, weekly),
             bar: self.bar(five_hour, weekly),
         }
@@ -464,8 +467,11 @@ impl View<'_> {
 
     /// 칸이 좁아 초기화권을 기호로 쓴다.
     fn table_note(&self) -> Option<String> {
-        let credits = self.reset_credit_count().map(|count| format!("↺ {count}"));
-        self.note().or_else(|| joined(credits.into_iter().chain(self.other_limits())))
+        self.note().or_else(|| joined(self.credits_mark().into_iter().chain(self.other_limits())))
+    }
+
+    fn credits_mark(&self) -> Option<String> {
+        self.reset_credit_count().map(|count| format!("↺ {count}"))
     }
 
     fn table_spoken(&self, five_hour: Option<&Limit>, weekly: Option<&Limit>) -> String {
@@ -764,6 +770,7 @@ mod tests {
         assert_eq!(shown.extras, [credit]);
         assert_eq!(shown.summary_note.unwrap().text, "Fable 90%, 초기화권 2개");
         assert_eq!(shown.table_note.as_deref(), Some("↺ 2, Fable 90%"));
+        assert_eq!(shown.brief_note.as_deref(), Some("↺ 2"));
         let spoken =
             "Claude, a, 5시간 68% 남음, 1h 00m 뒤 초기화, 주간 42% 남음, 2d 7h 뒤 초기화, Fable 90%, 초기화권 2개";
         assert_eq!(shown.table_spoken, spoken);

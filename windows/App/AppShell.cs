@@ -55,8 +55,8 @@ internal sealed partial class AppShell : IDisposable, IAppActions, IAccountScree
     internal AppShell(AppPaths paths, IUsageHost host)
     {
         this.paths = paths;
+        (preferences, windowState) = (PreferenceStore.Open(paths), new(paths.WindowState));
         core = new UsageCore(paths.Usage, host);
-        (preferences, windowState) = (new(paths.Preferences), new(paths.WindowState));
         monitor = new(core, new ActivityMonitor(paths));
         logins = new(paths, new ClaudeCodeCommand(paths), folder =>
             FileSystem.DeleteDirectory(folder, UIOption.OnlyErrorDialogs, RecycleOption.SendToRecycleBin));
@@ -193,7 +193,7 @@ internal sealed partial class AppShell : IDisposable, IAppActions, IAccountScree
         var focused = popover.Content is { XamlRoot: { } root } ? FocusManager.GetFocusedElement(root) as Control : null;
         var (key, focus) = focused is null ? ("", FocusState.Unfocused) : (KeyOf(focused), focused.FocusState);
         var screen = DisplayArea.GetFromPoint(popover.Position, DisplayAreaFallback.Primary).WorkArea;
-        popoverView = new PopoverView(content, look, PopoverActions, Math.Min(620, screen.Height / popover.Scale - PopoverView.FixedHeight));
+        popoverView = new PopoverView(content, look, PopoverActions, Math.Min(620, screen.Height / popover.Scale - PopoverView.FixedHeight), screen.Width / popover.Scale - 24);
         var view = popoverView.Make();
         popoverView.IsPointerOver = popover.IsPointerOver;
         popover.UseBorder(look);

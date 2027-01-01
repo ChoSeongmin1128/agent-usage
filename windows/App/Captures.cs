@@ -78,9 +78,9 @@ internal sealed class Captures(string folder)
                 await Save(view, look, $"detached-{preset}-{name}-over-{suffix}");
             }
         }
-        await RunTable(look, suffix, issues);
+        foreach (var preset in new[] { PopoverPreset.Table, PopoverPreset.Ring, PopoverPreset.Strip }) await RunSmall(preset, look, suffix, issues);
         // 보이는 항목을 모두 꺼도 빈 창이 되지 않는다.
-        foreach (var preset in new[] { PopoverPreset.Compact, PopoverPreset.Table })
+        foreach (var preset in new[] { PopoverPreset.Compact, PopoverPreset.Table, PopoverPreset.Ring, PopoverPreset.Strip })
         {
             var nothing = new AppPreferences { PopoverPreset = preset, PopoverItems = [] };
             var content = new PopoverContent([Samples.Rows(nothing)[1]], nothing, Service.Claude, IsDetached: true, new Dictionary<Service, ServiceIssue>(), []);
@@ -118,12 +118,20 @@ internal sealed class Captures(string folder)
     }
 
     /// <summary>창이 내용에 맞게 좁아지므로 이름의 길이, 시각 형식, 계정 수가 다른 경우를 모두 본다.</summary>
-    private async Task RunTable(Look look, string suffix, IReadOnlyDictionary<Service, ServiceIssue> issues)
+    private async Task RunSmall(PopoverPreset preset, Look look, string suffix, IReadOnlyDictionary<Service, ServiceIssue> issues)
     {
         var none = new Dictionary<Service, ServiceIssue>();
-        var usual = new AppPreferences { PopoverPreset = PopoverPreset.Table, PopoverItems = [ScreenItem.FiveHour, ScreenItem.Weekly, ScreenItem.ResetCredits] };
+        var usual = new AppPreferences { PopoverPreset = preset, PopoverItems = [ScreenItem.FiveHour, ScreenItem.Weekly, ScreenItem.ResetCredits] };
         async Task Draw(string name, AppPreferences preferences, Func<IReadOnlyList<AccountRow>, IReadOnlyList<AccountRow>> pick, IReadOnlyDictionary<Service, ServiceIssue> shown, params Service[] missing) =>
-            await Save(new PopoverView(new(pick(Samples.Rows(preferences)), preferences, Service.Claude, IsDetached: false, shown, missing), look, actions, 700).Make(), look, $"table-{name}-{suffix}", scale: 2);
+            await Save(new PopoverView(new(pick(Samples.Rows(preferences)), preferences, Service.Claude, IsDetached: false, shown, missing), look, actions, 700, 700).Make(), look, $"{preset.ToString().ToLowerInvariant()}-{name}-{suffix}", scale: 2);
+        async Task DrawDetached(string name, Func<IReadOnlyList<AccountRow>, IReadOnlyList<AccountRow>> pick, bool isOver = false)
+        {
+            var detached = new PopoverView(new(pick(Samples.Rows(usual)), usual, Service.Claude, IsDetached: true, none, []), look, actions, 700);
+            var view = detached.Make();
+            detached.IsPointerOver = isOver;
+            await Save(view, look, $"{preset.ToString().ToLowerInvariant()}-detached-{name}{(isOver ? "-over" : "")}-{suffix}", scale: 2);
+        }
+        static IReadOnlyList<AccountRow> Four(IReadOnlyList<AccountRow> rows) => [.. rows.Where(row => !row.NeedsConnecting)];
         AccountRow Named(AccountRow row, string name, string? note) => row with { Account = row.Account with { Name = name }, TableNote = note };
         await Draw("usual", usual, rows => rows, issues);
         await Draw("hour12", usual with { ResetTime = ResetTime.Hour12 }, rows => [rows[0] with { FiveHour = rows[0].FiveHour! with { Percent = "100%", Fill = 1, Reset = Say("오후 10:58", "10:58 PM") } }, .. rows.Skip(1)], none);
@@ -136,8 +144,15 @@ internal sealed class Captures(string folder)
         await Draw("long", usual, rows =>
         [
             Named(rows[0], "very.long.address@example.com (Example Inc.)", "↺ 2"), Named(rows[1], "very.long.address@example.com (" + Say("개인", "Personal") + ")", null),
-            Named(rows[2], "very.long.address@example.com (Example Inc.)", null), rows[3] with { FiveHour = null, TableNote = Say("3시간 전", "3h ago") },
+            Named(rows[2], "very.long.address@example.com (Example Inc.)", null), rows[3] with { FiveHour = null, TableNote = Say("3시간 전", "3h ago"), BriefNote = Say("3시간 전", "3h ago"), StaleReason = Say("3시간 전", "3h ago") },
         ], none);
+        await Draw("four", usual, Four, none);
+        await Draw("many", usual, rows => [.. Four(rows), .. Four(rows).Take(3)], none);
+        await Draw("nothing", usual with { PopoverItems = [ScreenItem.Models, ScreenItem.ResetCredits] }, rows => [.. rows.Take(2)], none);
+        await DrawDetached("four", Four);
+        await DrawDetached("four", Four, isOver: true);
+        await DrawDetached("one", rows => [rows[0]]);
+        await DrawDetached("one", rows => [rows[0]], isOver: true);
     }
 
     private async Task RunSettings(Look look, string suffix)

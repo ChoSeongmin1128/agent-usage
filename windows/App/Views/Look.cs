@@ -128,12 +128,11 @@ internal sealed class Look(bool isDark)
         return image;
     }
 
-    internal Grid Ring(double size, double fill, Brush brush)
+    internal Grid Ring(double size, double fill, Brush brush, double width = 2.5, double track = 0.2)
     {
-        const double width = 2.5;
         var radius = (size - width) / 2;
         var ring = new Grid { Width = size, Height = size, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
-        ring.Children.Add(new Ellipse { Stroke = Fill(0.2), StrokeThickness = width });
+        ring.Children.Add(new Ellipse { Stroke = Fill(track), StrokeThickness = width });
         if (fill <= 0) return ring;
         // 한 바퀴를 다 돌면 시작점과 끝점이 같아 아무것도 그려지지 않는다.
         var angle = Math.Min(fill, 0.9999) * 2 * Math.PI;
@@ -172,10 +171,22 @@ internal sealed class Look(bool isDark)
         return ring;
     }
 
-    /// <summary>사용량 막대. 세로 바는 한도 기간이 얼마나 지났는지를 같은 기준으로 보인다.</summary>
-    internal FrameworkElement Meter(Gauge gauge, double width, double height = 4)
+    /// <summary>고리를 가로지르는 눈금. 막대의 세로 바와 같이 한도 기간이 얼마나 지났는지를 보인다.</summary>
+    /// <param name="size">눈금을 얹을 그림의 크기</param>
+    internal Line PaceOnRing(double size, double radius, double pace)
     {
-        var canvas = new Canvas { Width = width, Height = height + 4, VerticalAlignment = VerticalAlignment.Center };
+        var angle = pace * 2 * Math.PI;
+        double X(double at) => size / 2 + at * Math.Sin(angle);
+        double Y(double at) => size / 2 - at * Math.Cos(angle);
+        const double reach = 2.6;
+        return new() { X1 = X(radius - reach), Y1 = Y(radius - reach), X2 = X(radius + reach), Y2 = Y(radius + reach), Stroke = Text, StrokeThickness = 1.8 };
+    }
+
+    /// <summary>사용량 막대. 세로 바는 한도 기간이 얼마나 지났는지를 같은 기준으로 보인다.</summary>
+    /// <param name="over">세로 바가 막대의 위아래로 나오는 길이</param>
+    internal FrameworkElement Meter(Gauge? gauge, double width, double height = 4, double over = 2)
+    {
+        var canvas = new Canvas { Width = width, Height = height + 2 * over, VerticalAlignment = VerticalAlignment.Center };
         void Add(double left, double top, double wide, double tall, Brush brush)
         {
             var shape = new Rectangle { Width = wide, Height = tall, Fill = brush, RadiusX = tall / 2, RadiusY = tall / 2 };
@@ -184,10 +195,10 @@ internal sealed class Look(bool isDark)
             Canvas.SetTop(shape, top);
             canvas.Children.Add(shape);
         }
-        Add(0, 2, width, height, Track);
-        if (gauge.Fill is > 0 and var fill) Add(0, 2, Math.Max(width * fill, 1), height, LevelFill(gauge.Level));
+        Add(0, over, width, height, Track);
+        if (gauge?.Fill is > 0 and var fill) Add(0, over, Math.Max(width * fill, 1), height, LevelFill(gauge.Level));
         var marker = height >= 6 ? 2.5 : 2;
-        if (gauge.Pace is { } pace) Add((width - marker) * pace, 0, marker, height + 4, Pace);
+        if (gauge?.Pace is { } pace) Add((width - marker) * pace, 0, marker, height + 2 * over, Pace);
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetAccessibilityView(
             canvas, Microsoft.UI.Xaml.Automation.Peers.AccessibilityView.Raw);
         return canvas;

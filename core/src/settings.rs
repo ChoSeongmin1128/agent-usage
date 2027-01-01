@@ -57,6 +57,14 @@ const PRESETS: Choices = &[
     ("continuous", Words::new("이어 보기", "Continuous")),
     ("table", Words::new("한 표", "Table")),
 ];
+const WINDOWS_PRESETS: Choices = &[
+    ("compact", Words::new("간소화", "Compact")),
+    ("regular", Words::new("일반", "Regular")),
+    ("continuous", Words::new("이어 보기", "Continuous")),
+    ("table", Words::new("한 표", "Table")),
+    ("ring", Words::new("링", "Ring")),
+    ("strip", Words::new("한 줄 띠", "Strip")),
+];
 const ITEMS: Choices = &[
     ("five-hour", Words::new("5시간", "5-hour")),
     ("weekly", Words::new("주간", "Weekly")),
@@ -121,7 +129,7 @@ const SETTINGS: &[Setting] = &[
     stored(
         "popover.preset",
         Words::new("팝오버 모양", "Popover style"),
-        Kind::One(PRESETS),
+        Kind::One(if cfg!(windows) { WINDOWS_PRESETS } else { PRESETS }),
         "popoverPreset",
         "popover_preset",
     ),
