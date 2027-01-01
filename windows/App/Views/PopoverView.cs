@@ -302,15 +302,19 @@ internal sealed class PopoverView(PopoverContent content, Look look, PopoverActi
 
     private double TableWidth => 2 * (TableSide + RowSide) + NameWidth + Columns.Count * (CellWidth + CellGap) - (NameWidth > 0 ? 0 : CellGap);
 
-    /// <summary>숫자의 너비를 맞추는 글꼴 기능은 화면에 붙어야 적용돼, 잰 것보다 조금 넓게 둔다.</summary>
-    private double CellWidth => cellWidth ??= Math.Max(86, 4 + Widest(0, 130, Columns.SelectMany(column => rows.Select(row => Value(row, column))).OfType<Gauge>().Select(Figures)));
+    private double CellWidth => cellWidth ??= Math.Max(86, Widest(0, 130, Columns.SelectMany(column => rows.Select(row => Value(row, column))).OfType<Gauge>().Select(Figures)));
     private double? cellWidth;
 
     /// <summary>이름과 알릴 것이 들어가는 너비. 같은 이메일에 조직만 다른 계정이 있어 되도록 자르지 않는다.</summary>
     private double NameWidth => nameWidth ??= Widest(ShowsNames ? 82 : 0, 248, rows.Select(Title));
     private double? nameWidth;
 
-    private static double Widest(double least, double most, IEnumerable<FrameworkElement> elements) => Math.Clamp(elements.Select(Layout.NaturalWidth).Append(0).Max(), least, most);
+    /// <summary>놓을 때의 반올림으로 1픽셀만 모자라도 글이 잘려, 잰 것보다 조금 넓게 둔다.</summary>
+    private static double Widest(double least, double most, IEnumerable<FrameworkElement> elements)
+    {
+        var widest = elements.Select(Layout.NaturalWidth).Append(0).Max();
+        return Math.Clamp(widest > 0 ? widest + 2 : 0, least, most);
+    }
 
     /// <summary>표의 첫 칸. 이름도 알릴 것도 없으면 칸을 두지 않는다.</summary>
     private IEnumerable<(double?, UIElement?)> Named(UIElement? cell) => NameWidth > 0 ? [(null, cell)] : [];
