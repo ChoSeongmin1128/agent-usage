@@ -2,7 +2,7 @@
 
 # AgentUsage 개인정보 처리방침
 
-시행일: 2026년 12월 31일
+시행일: 2027년 1월 1일
 
 AgentUsage는 Claude, Codex, Antigravity 계정의 남은 사용량을 보여 주는 macOS와 Windows 앱입니다. 개발자는 이 앱으로 사용자의 정보를 수집하지 않으며, 앱에는 개발자에게 정보를 보내는 기능이 없습니다.
 
