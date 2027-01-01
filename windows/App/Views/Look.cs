@@ -100,11 +100,15 @@ internal sealed class Look(bool isDark)
     };
 
     /// <summary>테두리가 없는 버튼. <paramref name="background"/>를 주지 않으면 마우스를 올릴 때만 바탕이 나온다.</summary>
-    internal Button Flat(object content, Thickness padding, CornerRadius corner, Brush? background = null) => new()
+    internal Button Flat(object content, Thickness padding, CornerRadius corner, Brush? background = null) => new Button
     {
         Content = content, Padding = padding, MinHeight = 0, BorderThickness = new Thickness(0), CornerRadius = corner,
         Background = background ?? Clear,
-    };
+    }.With(button =>
+    {
+        // 밝은 화면의 기본색은 창의 바탕과 같아 보이지 않는다.
+        if (background is null && !isDark) (button.Resources["ButtonBackgroundPointerOver"], button.Resources["ButtonBackgroundPressed"]) = (Hover, Fill(0.08));
+    });
 
     /// <summary>서비스 장애 한 줄</summary>
     internal Grid Issue(Service service, ServiceIssue issue, double size)
