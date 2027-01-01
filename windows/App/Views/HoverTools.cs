@@ -3,23 +3,27 @@ using Microsoft.UI.Xaml.Controls;
 
 namespace AgentUsage;
 
-/// <summary>마우스를 올리거나 키보드로 왔을 때만 보이는 버튼 줄. 내용 위에 겹쳐 놓아 창 크기가 바뀌지 않는다.</summary>
+/// <summary>마우스를 올리거나 키보드로 왔을 때만 버튼을 보인다.</summary>
 internal sealed class HoverTools
 {
+    private readonly Action<bool> show;
     private bool isPointerOver;
     private bool hasKeyboard;
     private bool isHeld;
 
-    internal HoverTools(Look look, UIElement? left, UIElement right)
+    /// <param name="area">키보드로 여기에 오면 버튼을 보인다.</param>
+    internal HoverTools(UIElement area, Action<bool> show)
     {
-        View = Layout.Columns(0, (0, left is null ? null : Raised(look, left)), (null, null), (0, Raised(look, right)));
-        (View.VerticalAlignment, View.Margin) = (VerticalAlignment.Top, new Thickness(6, 4, 6, 0));
-        View.GotFocus += (_, focus) => HasKeyboard = focus.OriginalSource is Control { FocusState: FocusState.Keyboard };
-        View.LostFocus += (_, _) => HasKeyboard = false;
+        this.show = show;
+        area.GotFocus += (_, focus) => HasKeyboard = focus.OriginalSource is Control { FocusState: FocusState.Keyboard };
+        area.LostFocus += (_, _) => HasKeyboard = false;
         Update();
     }
 
-    internal Grid View { get; }
+    /// <summary>내용 위에 겹쳐 놓는 버튼 줄. 창 크기가 바뀌지 않는다.</summary>
+    internal static Grid Overlay(Look look, UIElement? left, UIElement right) =>
+        Layout.Columns(0, (0, left is null ? null : Raised(look, left)), (null, null), (0, Raised(look, right)))
+            .With(line => line.VerticalAlignment = VerticalAlignment.Top);
 
     internal bool IsPointerOver
     {
@@ -49,12 +53,7 @@ internal sealed class HoverTools
         }
     }
 
-    /// <summary>없애지 않고 비치게만 해야 키보드로 옮겨 올 수 있다.</summary>
-    private void Update()
-    {
-        var isShown = isPointerOver || hasKeyboard || isHeld;
-        (View.Opacity, View.IsHitTestVisible) = (isShown ? 1 : 0, isShown);
-    }
+    private void Update() => show(isPointerOver || hasKeyboard || isHeld);
 
     /// <summary>창의 배경이 비쳐도 버튼은 읽히게 불투명한 바탕을 둔다.</summary>
     private static Border Raised(Look look, UIElement tools) => new()

@@ -8,7 +8,7 @@ namespace AgentUsage;
 public enum BarShape { Ring, Battery, Bar, Number }
 
 [JsonConverter(typeof(SnakeCaseEnumConverter<PopoverPreset>))]
-public enum PopoverPreset { Compact, Regular, Continuous, Table }
+public enum PopoverPreset { Compact, Regular, Continuous, Table, Ring, Strip }
 
 /// <summary>사용자가 고른 표시 방식. 서비스와 계정을 가리지 않고 똑같이 적용한다.</summary>
 public sealed record AppPreferences

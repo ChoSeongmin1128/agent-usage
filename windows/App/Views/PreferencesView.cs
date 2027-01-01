@@ -112,9 +112,9 @@ internal sealed class PreferencesView
 
     // 프리셋 모양을 줄여 그린 단추
 
-    private Grid Tiles()
+    private StackPanel Tiles()
     {
-        foreach (var (preset, title) in new[] { (PopoverPreset.Compact, Say("간소화", "Compact")), (PopoverPreset.Regular, Say("일반", "Regular")), (PopoverPreset.Continuous, Say("이어 보기", "Continuous")), (PopoverPreset.Table, Say("한 표", "Table")) })
+        foreach (var (preset, title) in new[] { (PopoverPreset.Compact, Say("간소화", "Compact")), (PopoverPreset.Regular, Say("일반", "Regular")), (PopoverPreset.Continuous, Say("이어 보기", "Continuous")), (PopoverPreset.Table, Say("한 표", "Table")), (PopoverPreset.Ring, Say("링", "Ring")), (PopoverPreset.Strip, Say("한 줄 띠", "Strip")) })
         {
             var sketch = new Border { Child = Sketch(preset), Height = 52, Padding = new Thickness(8), CornerRadius = Corner.Chip, Background = look.Surface };
             var tile = new Button
@@ -125,7 +125,7 @@ internal sealed class PreferencesView
             tile.Click += (_, _) => Change(now => now with { PopoverPreset = preset });
             tiles.Add((preset, tile));
         }
-        return Layout.Columns(8, tiles.Select(tile => ((double?)null, (UIElement?)tile.Tile))).With(grid => grid.Margin = new Thickness(0, 6, 0, 6));
+        return Column(8, tiles.Chunk(3).Select(line => Layout.Columns(8, line.Select(tile => ((double?)null, (UIElement?)tile.Tile))))).With(all => all.Margin = new Thickness(0, 6, 0, 6));
     }
 
     private void Mark()
@@ -147,12 +147,15 @@ internal sealed class PreferencesView
             Width = width, Height = height, RadiusX = height / 2, RadiusY = height / 2, Fill = look.Fill(0.4), HorizontalAlignment = HorizontalAlignment.Left,
         };
         const double full = 76;
+        StackPanel Ring() => Row(4, new Ellipse { Width = 14, Height = 14, Stroke = look.Fill(0.4), StrokeThickness = 2.5 }, Column(3, Bar(16), Bar(11)).With(lines => lines.VerticalAlignment = VerticalAlignment.Center));
         return Column(3.5, preset switch
         {
             PopoverPreset.Compact => [Bar(full * 0.3), Bar(full), Bar(full), Bar(full * 0.3), Bar(full), Bar(full)],
             PopoverPreset.Regular => [Bar(full * 0.3), Bar(full, 5), Bar(full * 0.5), Bar(full, 5), Bar(full * 0.5)],
             PopoverPreset.Continuous => Enumerable.Range(0, 6).Select(_ => Bar(full)),
+            PopoverPreset.Ring => Enumerable.Range(0, 2).Select(_ => Row(8, Ring(), Ring())),
+            PopoverPreset.Strip => [Row(4, Bar(16), Bar(16), Bar(16), Bar(16))],
             _ => Enumerable.Range(0, 6).Select(_ => Row(4, Bar(22), Bar(22), Bar(22))),
-        });
+        }).With(all => (all.Width, all.VerticalAlignment) = (full, VerticalAlignment.Center));
     }
 }

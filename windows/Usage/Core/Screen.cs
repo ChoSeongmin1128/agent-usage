@@ -83,10 +83,11 @@ public sealed record Fix(Remedy Remedy, string Title);
 /// <param name="NeedsConnecting">풀기 전에는 보일 값이 없어 연결할 것으로 보인다.</param>
 /// <param name="StaleReason">작업 표시줄의 값이 지금 값이 아닌 까닭</param>
 /// <param name="Gauges">사용자가 보이기로 한 한도</param>
+/// <param name="BriefNote">모델별 한도까지 쓸 자리가 없는 모양에서 이름 옆에 쓰는 상태나 초기화권</param>
 public sealed record AccountRow(
     Account Account, bool IsInMenuBar, string Detail, string? Note, string Status, bool HasProblem, Fix? Fix, bool NeedsConnecting, string? StaleReason,
     IReadOnlyList<Gauge> Gauges, IReadOnlyList<Extra> Extras, Gauge? FiveHour, Gauge? Weekly, SummaryNote? SummaryNote,
-    string? TableNote, string TableSpoken, Bar Bar);
+    string? TableNote, string? BriefNote, string TableSpoken, Bar Bar);
 
 /// <summary>서비스 회사가 알린 장애</summary>
 /// <param name="Stage">회사가 어디까지 했는지</param>

@@ -193,7 +193,7 @@ internal sealed partial class AppShell : IDisposable, IAppActions, IAccountScree
         var focused = popover.Content is { XamlRoot: { } root } ? FocusManager.GetFocusedElement(root) as Control : null;
         var (key, focus) = focused is null ? ("", FocusState.Unfocused) : (KeyOf(focused), focused.FocusState);
         var screen = DisplayArea.GetFromPoint(popover.Position, DisplayAreaFallback.Primary).WorkArea;
-        popoverView = new PopoverView(content, look, PopoverActions, Math.Min(620, screen.Height / popover.Scale - PopoverView.FixedHeight));
+        popoverView = new PopoverView(content, look, PopoverActions, Math.Min(620, screen.Height / popover.Scale - PopoverView.FixedHeight), screen.Width / popover.Scale - 24);
         var view = popoverView.Make();
         popoverView.IsPointerOver = popover.IsPointerOver;
         popover.UseBorder(look);
