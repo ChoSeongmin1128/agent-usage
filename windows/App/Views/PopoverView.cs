@@ -32,7 +32,8 @@ internal sealed record ConnectionActions(
 /// <summary>작업 표시줄의 숫자를 누르면 나오는 화면. 모양만 프리셋마다 다르고 보이는 한도와 시각 형식은 같다.</summary>
 internal sealed class PopoverView(PopoverContent content, Look look, PopoverActions actions, double maximumListHeight)
 {
-    private const double CellWidth = 92;
+    /// <summary>한 표의 칸 사이, 줄의 양옆, 창의 양옆</summary>
+    private const double CellGap = 12, RowSide = 6, TableSide = 8;
     /// <summary>작업 표시줄(48), 위아래 간격(24), 여백(24), 장애 한 줄(28), 버튼 줄(42)처럼 스크롤되지 않는 것의 높이</summary>
     internal const double FixedHeight = 166;
 
@@ -53,8 +54,10 @@ internal sealed class PopoverView(PopoverContent content, Look look, PopoverActi
     /// <summary>떼어 낸 창은 늘 떠 있으므로 계정과 사용량만 남기고, 버튼은 마우스를 올릴 때 겹쳐 보인다.</summary>
     private bool IsBare => content.IsDetached && rows.Count > 0;
     /// <summary>하나뿐이면 구별할 것이 없다. 보일 값이 하나도 없으면 빈 창이 되지 않게 이름이라도 남긴다.</summary>
-    private bool ShowsNames => !IsBare || content.Rows.Count > 1 || rows is [{ Gauges.Count: 0, Extras.Count: 0, Note: null }];
-    private bool ShowsLogos => !IsBare || content.Rows.Select(row => row.Account.Service).Distinct().Count() > 1;
+    private bool ShowsNames => !(IsBare || IsTable) || content.Rows.Count > 1 || rows is [{ Gauges.Count: 0, Extras.Count: 0, Note: null }];
+    private bool ShowsLogos => ShowsNames && (!IsBare || content.Rows.Select(row => row.Account.Service).Distinct().Count() > 1);
+    /// <summary>계정마다 한 줄인 가장 작은 모양</summary>
+    private bool IsTable => preferences.PopoverPreset == PopoverPreset.Table && rows.Count > 0;
     private bool HasTabs => preferences.PopoverPreset is PopoverPreset.Compact or PopoverPreset.Regular;
 
     private HoverTools? tools;
@@ -72,8 +75,8 @@ internal sealed class PopoverView(PopoverContent content, Look look, PopoverActi
     {
         var view = Column(0, Parts()).With(panel =>
         {
-            panel.Width = Width - 24;
-            panel.Margin = new Thickness(12);
+            panel.Margin = !IsTable ? new Thickness(12) : IsBare ? new Thickness(TableSide) : new Thickness(TableSide, 10, TableSide, 6);
+            panel.Width = Width - panel.Margin.Left - panel.Margin.Right;
             panel.RequestedTheme = look.Theme;
         });
         if (!IsBare) return Column(0, view, Footer()).With(all => all.RequestedTheme = look.Theme);
@@ -105,7 +108,7 @@ internal sealed class PopoverView(PopoverContent content, Look look, PopoverActi
     internal double Width => preferences.PopoverPreset switch
     {
         PopoverPreset.Regular => 330,
-        PopoverPreset.Table when rows.Count > 0 => Math.Max(IsBare && !HasConnections ? 0 : 330, NameWidth + Columns.Count * CellWidth + 36),
+        PopoverPreset.Table when rows.Count > 0 => Math.Max(HasConnections || content.OpensAtLogin is not null ? 330 : IsBare ? 140 : 212, TableWidth),
         // 연결할 것의 단추 두 개가 들어가는 너비
         _ => HasConnections || content.OpensAtLogin is not null ? 330 : 310,
     };
@@ -115,8 +118,8 @@ internal sealed class PopoverView(PopoverContent content, Look look, PopoverActi
     /// <summary>창의 맨 아래. 누른 숫자 바로 위라 마우스에서 가장 가깝다.</summary>
     private Border Footer() => new()
     {
-        Background = look.Footer, BorderBrush = look.Line, BorderThickness = new Thickness(0, 1, 0, 0), Padding = new Thickness(12, 6, 8, 6),
-        Child = Layout.Columns(8, (null, rows.Count == 0 ? null : HasTabs ? Tabs() : look.Write(Say("모든 계정", "All Accounts"), TextSize.Body, weight: FontWeights.SemiBold)), (0, Toolbar())),
+        Background = look.Footer, BorderBrush = look.Line, BorderThickness = new Thickness(0, 1, 0, 0), Padding = IsTable ? new Thickness(12, 3, 8, 3) : new Thickness(12, 6, 8, 6),
+        Child = Layout.Columns(8, (null, rows.Count == 0 || IsTable ? null : HasTabs ? Tabs() : look.Write(Say("모든 계정", "All Accounts"), TextSize.Body, weight: FontWeights.SemiBold)), (0, Toolbar())),
     };
 
     private StackPanel Toolbar() => Row(
@@ -177,7 +180,7 @@ internal sealed class PopoverView(PopoverContent content, Look look, PopoverActi
         ToolTipService.SetToolTip(button, service.DisplayName());
     })));
 
-    private IEnumerable<UIElement> Notices(IEnumerable<Service> services) => IsBare ? [] : Issues(services, new Thickness(0, 0, 0, 8));
+    private IEnumerable<UIElement> Notices(IEnumerable<Service> services) => IsBare ? [] : Issues(services, new Thickness(IsTable ? RowSide : 0, 0, IsTable ? RowSide : 0, 8));
 
     /// <summary>장애가 있을 때만 나온다. 누르면 상태 페이지를 연다.</summary>
     private IEnumerable<UIElement> Issues(IEnumerable<Service> services, Thickness margin) =>
@@ -195,7 +198,7 @@ internal sealed class PopoverView(PopoverContent content, Look look, PopoverActi
     /// <summary>로그인하면 새 값이 나올 것</summary>
     private IEnumerable<UIElement> Connections()
     {
-        if (HasConnections && rows.Count > 0) yield return Divider(8).With(line => line.Margin = new Thickness(0, 8, 0, 0));
+        if (HasConnections && rows.Count > 0) yield return IsTable ? Divider(4) : Divider(8).With(line => line.Margin = new Thickness(0, 8, 0, 0));
         foreach (var service in Services.All)
         {
             foreach (var row in stopped.Where(row => row.Account.Service == service))
@@ -203,10 +206,10 @@ internal sealed class PopoverView(PopoverContent content, Look look, PopoverActi
                 // 값이 있는 계정은 쓰던 것이라 실수로 숨기지 않게 한다.
                 yield return ConnectionLine.Make(
                     look, service, row.Account.Name, row.Status, row.Fix!.Title, () => actions.Connections.Fix(row),
-                    row.NeedsConnecting ? () => actions.Connections.HideAccount(row.Account) : null);
+                    row.NeedsConnecting ? () => actions.Connections.HideAccount(row.Account) : null, isShort: IsTable);
             }
             if (content.Missing.Contains(service))
-                yield return ConnectionLine.Make(look, service, () => actions.Connections.SignIn(service), () => actions.Connections.HideService(service));
+                yield return ConnectionLine.Make(look, service, () => actions.Connections.SignIn(service), () => actions.Connections.HideService(service), isShort: IsTable);
         }
     }
 
@@ -235,7 +238,7 @@ internal sealed class PopoverView(PopoverContent content, Look look, PopoverActi
     /// <param name="services">떼어 낸 창에서 장애를 알릴 서비스. 위에 두면 겹쳐 나오는 단추에 가린다.</param>
     private ScrollViewer Scrolling(UIElement? limits, IEnumerable<Service>? services = null) => new()
     {
-        Content = Column(0, [limits, .. IsBare ? Issues(services ?? [], new Thickness(0, 8, 0, 0)) : [], .. Connections(), .. Welcome()]), MaxHeight = maximumListHeight, HorizontalScrollMode = ScrollMode.Disabled,
+        Content = Column(0, [limits, .. IsBare ? Issues(services ?? [], IsTable ? new Thickness(RowSide, 6, RowSide, 0) : new Thickness(0, 8, 0, 0)) : [], .. Connections(), .. Welcome()]), MaxHeight = maximumListHeight, HorizontalScrollMode = ScrollMode.Disabled,
         VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
     };
 
@@ -254,9 +257,11 @@ internal sealed class PopoverView(PopoverContent content, Look look, PopoverActi
     private Border Divider(double margin) => new() { Height = 1, Background = look.Line, Margin = new Thickness(0, margin, 0, margin) };
 
     /// <summary>계정 이름. 누르면 작업 표시줄에 그 계정을 보인다.</summary>
-    private Button Chip(AccountRow row) => look.Flat(
-        look.Write(row.Account.Name, TextSize.Detail, weight: row.IsInMenuBar ? FontWeights.SemiBold : FontWeights.Medium),
-        new Thickness(6, 1, 6, 2), Corner.Chip, look.Fill(row.IsInMenuBar ? 0.2 : 0.06)).With(button => Selects(button, row, row.Account.Name));
+    private Button Chip(AccountRow row) => look.Flat(ChipName(row), ChipPadding, Corner.Chip, look.Fill(row.IsInMenuBar ? 0.2 : 0.06)).With(button => Selects(button, row, row.Account.Name));
+
+    private static readonly Thickness ChipPadding = new(6, 1, 6, 2);
+
+    private TextBlock ChipName(AccountRow row) => look.Write(row.Account.Name, TextSize.Detail, weight: row.IsInMenuBar ? FontWeights.SemiBold : FontWeights.Medium);
 
     /// <summary>이름이 잘려도 어느 계정인지 알 수 있게 도움말에 이름을 모두 쓴다.</summary>
     private void Selects(Button button, AccountRow row, string spoken)
@@ -264,7 +269,9 @@ internal sealed class PopoverView(PopoverContent content, Look look, PopoverActi
         button.Click += (_, _) => actions.Select(row.Account);
         AutomationProperties.SetName(button, row.IsInMenuBar ? spoken + Say(", 작업 표시줄에 보임", ", shown in the taskbar") : spoken);
         AutomationProperties.SetAutomationId(button, "account:" + row.Account.Id);
-        ToolTipService.SetToolTip(button, $"{row.Account.Name}\n{(row.IsInMenuBar ? Say("작업 표시줄에 보이는 계정", "Shown in the taskbar") : Say("작업 표시줄에 이 계정을 보이기", "Show this account in the taskbar"))}");
+        // 한 표에 들어가지 않는 초기화권 기한과 크레딧은 여기서 보인다.
+        var hidden = IsTable ? row.Extras.Select(extra => Say($"{extra.Title} {extra.Value} {extra.Detail}", $"{extra.Title}: {extra.Value} {extra.Detail}").TrimEnd() + "\n") : [];
+        ToolTipService.SetToolTip(button, $"{row.Account.Name}\n{string.Concat(hidden)}{(row.IsInMenuBar ? Say("작업 표시줄에 보이는 계정", "Shown in the taskbar") : Say("작업 표시줄에 이 계정을 보이기", "Show this account in the taskbar"))}");
     }
 
     private TextBlock? Note(AccountRow row) => row.Note is { } note ? look.Write(note, TextSize.Metadata, look.Label) : null;
@@ -291,46 +298,55 @@ internal sealed class PopoverView(PopoverContent content, Look look, PopoverActi
 
     private IReadOnlyList<ScreenItem> Columns => [.. new[] { ScreenItem.FiveHour, ScreenItem.Weekly }.Where(preferences.PopoverItems.Contains)];
 
-    /// <summary>같은 이메일에 조직만 다른 계정이 있어, 가장 긴 이름이 잘리지 않는 너비로 맞춘다.</summary>
-    private double NameWidth => nameWidth ??= WidestName;
+    private Gauge? Value(AccountRow row, ScreenItem column) => column == ScreenItem.FiveHour ? row.FiveHour : row.Weekly;
+
+    private double TableWidth => 2 * (TableSide + RowSide) + NameWidth + Columns.Count * (CellWidth + CellGap) - (NameWidth > 0 ? 0 : CellGap);
+
+    /// <summary>숫자의 너비를 맞추는 글꼴 기능은 화면에 붙어야 적용돼, 잰 것보다 조금 넓게 둔다.</summary>
+    private double CellWidth => cellWidth ??= Math.Max(86, 4 + Widest(0, 130, Columns.SelectMany(column => rows.Select(row => Value(row, column))).OfType<Gauge>().Select(Figures)));
+    private double? cellWidth;
+
+    /// <summary>이름과 알릴 것이 들어가는 너비. 같은 이메일에 조직만 다른 계정이 있어 되도록 자르지 않는다.</summary>
+    private double NameWidth => nameWidth ??= Widest(ShowsNames ? 82 : 0, 248, rows.Select(Title));
     private double? nameWidth;
 
-    private double WidestName => !ShowsNames && rows.All(row => row.TableNote is null) ? 0 : Math.Clamp(rows.Max(row =>
-    {
-        var name = look.Write(row.Account.Name, TextSize.Body, weight: FontWeights.SemiBold);
-        name.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
-        return name.DesiredSize.Width + 34;
-    }), 136, 270);
+    private static double Widest(double least, double most, IEnumerable<FrameworkElement> elements) => Math.Clamp(elements.Select(Layout.NaturalWidth).Append(0).Max(), least, most);
 
     /// <summary>표의 첫 칸. 이름도 알릴 것도 없으면 칸을 두지 않는다.</summary>
-    private IEnumerable<(double?, UIElement?)> Named(UIElement? cell) => NameWidth > 0 ? [(NameWidth, cell)] : [];
+    private IEnumerable<(double?, UIElement?)> Named(UIElement? cell) => NameWidth > 0 ? [(null, cell)] : [];
 
     private IEnumerable<UIElement> Table()
     {
         var titles = Columns.Select(column => ((double?)CellWidth, (UIElement?)look.Write(column == ScreenItem.FiveHour ? Say("5시간", "5-hour") : Say("주간", "Weekly"), TextSize.Metadata, look.Label)));
-        var lines = rows.SelectMany((row, index) => new UIElement?[]
-        {
-            index > 0 && rows[index - 1].Account.Service != row.Account.Service ? Divider(4) : null, Line(row),
-        });
-        var header = Layout.Columns(0, [.. Named(ShowsNames ? look.Write(Say("계정", "Account"), TextSize.Metadata, look.Label) : null), .. titles]);
-        return [header.With(row => row.Margin = new Thickness(6, 0, 0, 4)), Scrolling(Column(0, lines), services)];
+        var header = Layout.Columns(CellGap, [.. Named(null), .. titles]).With(row => (row.Height, row.Margin) = (15, new Thickness(RowSide, 0, RowSide, 2)));
+        return [.. Columns.Count > 0 ? [header] : Array.Empty<UIElement>(), Scrolling(Column(0, rows.Select(Line)), services)];
     }
 
     private Button Line(AccountRow row)
     {
-        var name = Column(0, ShowsNames ? look.Write(row.Account.Name, TextSize.Body, weight: row.IsInMenuBar ? FontWeights.SemiBold : FontWeights.Normal) : null,
-            row.TableNote is { } note ? look.Write(note, TextSize.Metadata, look.Label) : null).With(cell => cell.VerticalAlignment = VerticalAlignment.Center);
-        var cells = Columns.Select(column => ((double?)CellWidth, (UIElement?)Cell(column == ScreenItem.FiveHour ? row.FiveHour : row.Weekly)));
-        var titled = Named(Layout.Columns(8, (0, ShowsLogos ? look.Logo(row.Account.Service) : null), (null, name)).With(cell => cell.Margin = new Thickness(0, 0, 8, 0)));
-        return look.Flat(Layout.Columns(0, [.. titled, .. cells]), new Thickness(6, 0, 6, 0), Corner.Button, row.IsInMenuBar ? look.Selected : null).With(button =>
+        var cells = Columns.Select(column => ((double?)CellWidth, (UIElement?)Cell(Value(row, column))));
+        return look.Flat(Layout.Columns(CellGap, [.. Named(Title(row)), .. cells]), new Thickness(RowSide, 0, RowSide, 0), Corner.Button).With(button =>
         {
-            (button.HorizontalAlignment, button.HorizontalContentAlignment, button.Height) = (HorizontalAlignment.Stretch, HorizontalAlignment.Left, 42);
+            (button.HorizontalAlignment, button.HorizontalContentAlignment, button.Height) = (HorizontalAlignment.Stretch, HorizontalAlignment.Stretch, 30);
             Selects(button, row, row.TableSpoken);
         });
     }
 
-    private UIElement Cell(Gauge? gauge) => gauge is null
-        ? look.Write("-", TextSize.Body, look.Faint)
-        : Column(0, Row(5, look.Percent(gauge).With(text => text.Width = 38), look.Meter(gauge, 34)), look.Write(gauge.ResetOrReason, TextSize.Metadata, look.Label))
-            .With(cell => cell.VerticalAlignment = VerticalAlignment.Center);
+    /// <summary>이름과 그 옆의 알릴 것. 둘 다 들어가지 않으면 이름을 줄인다.</summary>
+    private Grid Title(AccountRow row)
+    {
+        var note = row.TableNote is { } text ? look.Write(text, TextSize.Metadata, look.Label).With(text => text.MaxWidth = 130) : null;
+        if (!ShowsNames) return Layout.Columns(0, (null, note));
+        var logo = ShowsLogos ? look.Logo(row.Account.Service, 14) : null;
+        // 작업 표시줄에 보이는 계정은 이름의 바탕으로 구별한다.
+        var name = new Border { Child = ChipName(row), Padding = ChipPadding, CornerRadius = Corner.Chip, Background = row.IsInMenuBar ? look.Fill(0.2) : null, VerticalAlignment = VerticalAlignment.Center };
+        return logo is null ? Layout.Pair(4, name, note) : Layout.Columns(4, (0, logo), (null, Layout.Pair(4, name, note)));
+    }
+
+    private FrameworkElement Cell(Gauge? gauge) => gauge is null
+        ? look.Write("-", TextSize.Metadata, look.Label)
+        : Column(1, Figures(gauge), look.Meter(gauge, CellWidth)).With(cell => cell.VerticalAlignment = VerticalAlignment.Center);
+
+    private Grid Figures(Gauge gauge) => Layout.Columns(
+        4, (0, look.Percent(gauge)), (null, look.Write(gauge.ResetOrReason, TextSize.Metadata, look.Label).With(reset => reset.HorizontalAlignment = HorizontalAlignment.Right))).With(line => line.Height = 15);
 }

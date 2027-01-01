@@ -10,17 +10,25 @@ namespace AgentUsage;
 internal static class ConnectionLine
 {
     /// <summary>찾은 로그인이 없는 서비스</summary>
-    internal static Grid Make(Look look, Service service, Action connect, Action? hide = null, bool isProminent = true) =>
-        Make(look, service, service.DisplayName(), Say("로그인 안 됨", "Not signed in"), Say("로그인", "Sign In"), connect, hide, isProminent);
+    internal static Grid Make(Look look, Service service, Action connect, Action? hide = null, bool isProminent = true, bool isShort = false) =>
+        Make(look, service, service.DisplayName(), Say("로그인 안 됨", "Not signed in"), Say("로그인", "Sign In"), connect, hide, isProminent, isShort);
 
     /// <param name="hide">숨길 수 있을 때만 있다.</param>
+    /// <param name="isShort">상태를 이름 옆에 써서 한 줄로 줄인다.</param>
     internal static Grid Make(
-        Look look, Service service, string title, string detail, string action, Action connect, Action? hide, bool isProminent = true)
+        Look look, Service service, string title, string detail, string action, Action connect, Action? hide, bool isProminent = true, bool isShort = false)
     {
-        var text = Column(1, look.Write(title, TextSize.Body, weight: FontWeights.Medium), look.Write(detail, TextSize.Metadata, look.Label));
+        var buttons = Row(4, Button(action, $"{title}, {action}", isProminent, connect), hide is null ? null : Button(Say("숨기기", "Hide"), Say($"{title} 숨기기", $"Hide {title}"), isProminent: false, hide));
+        var (name, state) = (look.Write(title, isShort ? TextSize.Detail : TextSize.Body, weight: FontWeights.Medium), look.Write(detail, TextSize.Metadata, look.Label));
+        if (isShort)
+        {
+            foreach (var button in buttons.Children.Cast<Button>()) (button.FontSize, button.Padding) = (TextSize.Metadata, new Thickness(8, 2, 8, 3));
+            ToolTipService.SetToolTip(name, title);
+            return Layout.Columns(4, (0, look.Logo(service, 14)), (null, Layout.Pair(10, name, state)), (0, buttons)).With(line => (line.Height, line.Padding) = (30, new Thickness(6, 0, 6, 0)));
+        }
+        var text = Column(1, name, state);
         text.VerticalAlignment = VerticalAlignment.Center;
         ToolTipService.SetToolTip(text, title);
-        var buttons = Row(4, Button(action, $"{title}, {action}", isProminent, connect), hide is null ? null : Button(Say("숨기기", "Hide"), Say($"{title} 숨기기", $"Hide {title}"), isProminent: false, hide));
         return Layout.Columns(8, (0, look.Logo(service, 18)), (null, text), (0, buttons)).With(line => line.Height = 44);
     }
 

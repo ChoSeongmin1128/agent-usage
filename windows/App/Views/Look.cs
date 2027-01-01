@@ -100,11 +100,15 @@ internal sealed class Look(bool isDark)
     };
 
     /// <summary>테두리가 없는 버튼. <paramref name="background"/>를 주지 않으면 마우스를 올릴 때만 바탕이 나온다.</summary>
-    internal Button Flat(object content, Thickness padding, CornerRadius corner, Brush? background = null) => new()
+    internal Button Flat(object content, Thickness padding, CornerRadius corner, Brush? background = null) => new Button
     {
         Content = content, Padding = padding, MinHeight = 0, BorderThickness = new Thickness(0), CornerRadius = corner,
         Background = background ?? Clear,
-    };
+    }.With(button =>
+    {
+        // 밝은 화면의 기본색은 창의 바탕과 같아 보이지 않는다.
+        if (background is null && !isDark) (button.Resources["ButtonBackgroundPointerOver"], button.Resources["ButtonBackgroundPressed"]) = (Hover, Fill(0.08));
+    });
 
     /// <summary>서비스 장애 한 줄</summary>
     internal Grid Issue(Service service, ServiceIssue issue, double size)
@@ -216,6 +220,17 @@ internal static class Layout
             grid.Children.Add(element);
         }
         return grid;
+    }
+
+    /// <summary>이름과 바로 옆의 짧은 글. 자리가 모자라면 이름만 줄인다.</summary>
+    internal static Grid Pair(double spacing, FrameworkElement name, FrameworkElement? beside) =>
+        Columns(beside is null ? 0 : spacing, (null, name), (0, beside)).With(pair => pair.HorizontalAlignment = HorizontalAlignment.Left);
+
+    /// <summary>자르지 않고 모두 보일 때의 너비</summary>
+    internal static double NaturalWidth(this FrameworkElement element)
+    {
+        element.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
+        return Math.Ceiling(element.DesiredSize.Width);
     }
 
     internal static T With<T>(this T element, Action<T> change)
