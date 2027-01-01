@@ -2,7 +2,7 @@ English | [한국어](PRIVACY.ko.md)
 
 # AgentUsage Privacy Policy
 
-Effective: December 31, 2026
+Effective: January 1, 2027
 
 AgentUsage is a macOS and Windows app that shows the remaining usage of your Claude, Codex, and Antigravity accounts. The developer collects no information through this app, and the app has no feature that sends information to the developer.
 

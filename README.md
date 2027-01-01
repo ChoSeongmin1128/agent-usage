@@ -25,8 +25,6 @@
 
 ## Install
 
-> AgentUsage isn’t released yet. The links below will work once version 1.0.0 is out.
-
 **Mac** (Apple Silicon, macOS 26 or later)
 
 ```bash
