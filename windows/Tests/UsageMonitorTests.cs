@@ -98,6 +98,22 @@ public sealed class UsageMonitorTests
         Assert.AreEqual(1, changes);
         Assert.IsFalse(new PreferenceStore(home.Paths.Preferences).Current.ShowsBar);
     }
+
+    [TestMethod]
+    public void OnlyNewUsersStartWithTheTable()
+    {
+        PopoverPreset Opened() => PreferenceStore.Open(home.Paths).Current.PopoverPreset;
+        Assert.AreEqual(PopoverPreset.Table, Opened());
+        Assert.AreEqual(PopoverPreset.Table, Opened());
+
+        // 설정을 한 번도 바꾸지 않아 파일이 없는 사람과, 파일에 모양이 없는 사람은 쓰던 모양 그대로다.
+        File.Delete(home.Paths.Preferences);
+        Assert.AreEqual(PopoverPreset.Compact, Opened());
+        home.Write(home.Paths.Preferences, """{"measure":"used"}""");
+        Assert.AreEqual(PopoverPreset.Compact, Opened());
+        home.Write(home.Paths.Preferences, """{"popover_preset":"strip"}""");
+        Assert.AreEqual(PopoverPreset.Strip, Opened());
+    }
 }
 
 /// <summary>화면 스레드처럼 이어지는 일을 한 스레드에서 차례로 돌린다.</summary>

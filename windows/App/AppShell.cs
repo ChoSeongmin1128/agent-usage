@@ -55,8 +55,8 @@ internal sealed partial class AppShell : IDisposable, IAppActions, IAccountScree
     internal AppShell(AppPaths paths, IUsageHost host)
     {
         this.paths = paths;
+        (preferences, windowState) = (PreferenceStore.Open(paths), new(paths.WindowState));
         core = new UsageCore(paths.Usage, host);
-        (preferences, windowState) = (new(paths.Preferences), new(paths.WindowState));
         monitor = new(core, new ActivityMonitor(paths));
         logins = new(paths, new ClaudeCodeCommand(paths), folder =>
             FileSystem.DeleteDirectory(folder, UIOption.OnlyErrorDialogs, RecycleOption.SendToRecycleBin));
