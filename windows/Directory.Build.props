@@ -16,6 +16,8 @@
     <NeutralLanguage>en-US</NeutralLanguage>
     <SatelliteResourceLanguages>ko;en-US</SatelliteResourceLanguages>
     <Version>1.0.0</Version>
+    <!-- 스토어에 올리는 번호는 낼 때마다 달라, 설정 화면과 명령도 그 번호를 보인다. -->
+    <Version Condition="'$(StoreVersion)' != ''">$(StoreVersion)</Version>
     <!-- 운영판과 시험판은 설정과 기록을 따로 둔다. -->
     <Channel Condition="'$(Channel)' == ''">staging</Channel>
     <DefineConstants Condition="'$(Channel)' == 'staging'">$(DefineConstants);STAGING</DefineConstants>
