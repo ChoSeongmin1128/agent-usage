@@ -10,29 +10,21 @@ namespace AgentUsage;
 internal static class ConnectionLine
 {
     /// <summary>찾은 로그인이 없는 서비스</summary>
-    internal static Grid Make(Look look, Service service, Action connect, Action? hide = null, bool isProminent = true, double? shortWidth = null) =>
-        Make(look, service, service.DisplayName(), Say("로그인 안 됨", "Not signed in"), Say("로그인", "Sign In"), connect, hide, isProminent, shortWidth);
+    internal static Grid Make(Look look, Service service, Action connect, Action? hide = null, bool isProminent = true, bool isShort = false) =>
+        Make(look, service, service.DisplayName(), Say("로그인 안 됨", "Not signed in"), Say("로그인", "Sign In"), connect, hide, isProminent, isShort);
 
     /// <param name="hide">숨길 수 있을 때만 있다.</param>
-    /// <param name="shortWidth">상태를 이름 옆에 써서 한 줄로 줄일 때의 줄 너비</param>
+    /// <param name="isShort">상태를 이름 옆에 써서 한 줄로 줄인다.</param>
     internal static Grid Make(
-        Look look, Service service, string title, string detail, string action, Action connect, Action? hide, bool isProminent = true, double? shortWidth = null)
+        Look look, Service service, string title, string detail, string action, Action connect, Action? hide, bool isProminent = true, bool isShort = false)
     {
         var buttons = Row(4, Button(action, $"{title}, {action}", isProminent, connect), hide is null ? null : Button(Say("숨기기", "Hide"), Say($"{title} 숨기기", $"Hide {title}"), isProminent: false, hide));
-        var (name, state) = (look.Write(title, shortWidth is not null ? TextSize.Detail : TextSize.Body, weight: FontWeights.Medium), look.Write(detail, TextSize.Metadata, look.Label));
-        if (shortWidth is { } width)
+        var (name, state) = (look.Write(title, isShort ? TextSize.Detail : TextSize.Body, weight: FontWeights.Medium), look.Write(detail, TextSize.Metadata, look.Label));
+        if (isShort)
         {
-            // 화면에 붙기 전의 단추는 크기를 잴 수 없어 글의 너비로 센다.
-            var taken = 14 + 4 + 10 + 4 + state.NaturalWidth();
-            foreach (var button in buttons.Children.Cast<Button>())
-            {
-                (button.FontSize, button.Padding) = (TextSize.Metadata, new Thickness(8, 2, 8, 3));
-                taken += look.Write((string)button.Content, TextSize.Metadata).NaturalWidth() + 18 + 4;
-            }
-            name.MaxWidth = Math.Max(width - 12 - taken, 40);
+            foreach (var button in buttons.Children.Cast<Button>()) (button.FontSize, button.Padding) = (TextSize.Metadata, new Thickness(8, 2, 8, 3));
             ToolTipService.SetToolTip(name, title);
-            var words = Layout.Columns(10, (0, name), (null, state));
-            return Layout.Columns(4, (0, look.Logo(service, 14)), (null, words), (0, buttons)).With(line => (line.Height, line.Padding) = (30, new Thickness(6, 0, 6, 0)));
+            return Layout.Columns(4, (0, look.Logo(service, 14)), (null, Layout.Pair(10, name, state)), (0, buttons)).With(line => (line.Height, line.Padding) = (30, new Thickness(6, 0, 6, 0)));
         }
         var text = Column(1, name, state);
         text.VerticalAlignment = VerticalAlignment.Center;

@@ -218,6 +218,10 @@ internal static class Layout
         return grid;
     }
 
+    /// <summary>이름과 바로 옆의 짧은 글. 자리가 모자라면 이름만 줄인다.</summary>
+    internal static Grid Pair(double spacing, FrameworkElement name, FrameworkElement? beside) =>
+        Columns(beside is null ? 0 : spacing, (null, name), (0, beside)).With(pair => pair.HorizontalAlignment = HorizontalAlignment.Left);
+
     /// <summary>자르지 않고 모두 보일 때의 너비</summary>
     internal static double NaturalWidth(this FrameworkElement element)
     {

@@ -206,10 +206,10 @@ internal sealed class PopoverView(PopoverContent content, Look look, PopoverActi
                 // 값이 있는 계정은 쓰던 것이라 실수로 숨기지 않게 한다.
                 yield return ConnectionLine.Make(
                     look, service, row.Account.Name, row.Status, row.Fix!.Title, () => actions.Connections.Fix(row),
-                    row.NeedsConnecting ? () => actions.Connections.HideAccount(row.Account) : null, shortWidth: IsTable ? Width - 2 * TableSide : null);
+                    row.NeedsConnecting ? () => actions.Connections.HideAccount(row.Account) : null, isShort: IsTable);
             }
             if (content.Missing.Contains(service))
-                yield return ConnectionLine.Make(look, service, () => actions.Connections.SignIn(service), () => actions.Connections.HideService(service), shortWidth: IsTable ? Width - 2 * TableSide : null);
+                yield return ConnectionLine.Make(look, service, () => actions.Connections.SignIn(service), () => actions.Connections.HideService(service), isShort: IsTable);
         }
     }
 
@@ -335,14 +335,12 @@ internal sealed class PopoverView(PopoverContent content, Look look, PopoverActi
     /// <summary>이름과 그 옆의 알릴 것. 둘 다 들어가지 않으면 이름을 줄인다.</summary>
     private Grid Title(AccountRow row)
     {
-        var note = row.TableNote is { } text ? look.Write(text, TextSize.Metadata, look.Label) : null;
+        var note = row.TableNote is { } text ? look.Write(text, TextSize.Metadata, look.Label).With(text => text.MaxWidth = 130) : null;
         if (!ShowsNames) return Layout.Columns(0, (null, note));
         var logo = ShowsLogos ? look.Logo(row.Account.Service, 14) : null;
         // 작업 표시줄에 보이는 계정은 이름의 바탕으로 구별한다.
         var name = new Border { Child = ChipName(row), Padding = ChipPadding, CornerRadius = Corner.Chip, Background = row.IsInMenuBar ? look.Fill(0.2) : null, VerticalAlignment = VerticalAlignment.Center };
-        var others = (logo is null ? 0 : 14 + 4) + (note is null ? 0 : note.NaturalWidth() + 4);
-        name.MaxWidth = Math.Max(248 - others, 110);
-        return Layout.Columns(4, [.. logo is null ? Array.Empty<(double?, UIElement?)>() : [(0, logo)], (0, name), (null, note)]);
+        return logo is null ? Layout.Pair(4, name, note) : Layout.Columns(4, (0, logo), (null, Layout.Pair(4, name, note)));
     }
 
     private FrameworkElement Cell(Gauge? gauge) => gauge is null
