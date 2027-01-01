@@ -80,9 +80,12 @@ internal sealed class Look(bool isDark)
     private Color Readable(Color color) =>
         isDark ? color : Color.FromArgb(255, (byte)(color.R / 2), (byte)(color.G / 2), (byte)(color.B / 2));
 
+    /// <summary>App.xaml의 스타일은 화면에 붙어야 적용돼, 붙이기 전에 너비를 재려면 글꼴을 직접 넣어야 한다.</summary>
+    private static readonly FontFamily Font = (FontFamily)Application.Current.Resources["ContentControlThemeFontFamily"];
+
     internal TextBlock Write(string text, double size = TextSize.Detail, Brush? brush = null, FontWeight? weight = null) => new()
     {
-        Text = text, FontSize = size, Foreground = brush ?? Text, FontWeight = weight ?? FontWeights.Normal,
+        Text = text, FontFamily = Font, FontSize = size, Foreground = brush ?? Text, FontWeight = weight ?? FontWeights.Normal,
         TextTrimming = TextTrimming.CharacterEllipsis, TextWrapping = TextWrapping.NoWrap, VerticalAlignment = VerticalAlignment.Center,
     };
 
