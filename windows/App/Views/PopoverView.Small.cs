@@ -83,30 +83,18 @@ internal sealed partial class PopoverView
     /// <summary>구분선, 그 양옆의 여백, 버튼</summary>
     private double StripToolsWidth => 13 + (IsBare ? 4 * 25 + 3 * 2 : 3 * 25 + 2 * 2);
 
-    private double StripWidth(bool hasTools)
-    {
-        var (columns, widest) = StripColumns;
-        var cells = columns == rows.Count ? StripCells.Sum() : columns * widest;
-        return 2 * StripSide + cells + (columns - 1) * StripGap + (hasTools ? StripToolsWidth : 0);
-    }
+    private double StripWidth(bool hasTools) => 2 * StripSide + StripColumns.Sum() + (StripColumns.Count - 1) * StripGap + (hasTools ? StripToolsWidth : 0);
 
-    /// <summary>한 줄에 놓을 계정 수. 화면보다 넓어지면 칸을 맞춰 여러 줄로 놓는다.</summary>
-    private (int Columns, double Widest) StripColumns
-    {
-        get
-        {
-            var (room, widest) = (maximumWidth - 2 * StripSide - StripToolsWidth, StripCells.Max());
-            if (StripCells.Sum() + (rows.Count - 1) * StripGap <= room) return (rows.Count, widest);
-            return (Math.Clamp((int)((room + StripGap) / (widest + StripGap)), 1, Math.Max(1, rows.Count - 1)), widest);
-        }
-    }
+    /// <summary>한 줄에 놓을 칸의 너비. 화면보다 넓어지면 세로로 칸을 맞춰 여러 줄로 놓는다.</summary>
+    private IReadOnlyList<double> StripColumns => stripColumns ??= Enumerable.Range(1, rows.Count).Reverse()
+        .Select(count => Enumerable.Range(0, count).Select(column => StripCells.Where((_, index) => index % count == column).Max()).ToList())
+        .First(widths => widths.Count == 1 || widths.Sum() + (widths.Count - 1) * StripGap <= maximumWidth - 2 * StripSide - StripToolsWidth);
+    private IReadOnlyList<double>? stripColumns;
 
     private Grid Strip()
     {
-        var (columns, widest) = StripColumns;
-        var isWrapped = columns < rows.Count;
-        var lines = Column(0, rows.Select((row, index) => Pressed(Short(row), row, 4).With(button => button.Width = isWrapped ? widest : StripCells[index]))
-            .Chunk(columns).Select(line => Row(StripGap, line)));
+        var lines = Column(0, rows.Select((row, index) => Pressed(Short(row), row, 4).With(button => button.Width = StripColumns[index % StripColumns.Count]))
+            .Chunk(StripColumns.Count).Select(line => Row(StripGap, line)));
         var tools = IsBare && rows.Count > 1 ? null : Row(6, new Border { Width = 1, Height = 20, Background = look.Line, VerticalAlignment = VerticalAlignment.Center }, Toolbar())
             .With(tools => (tools.Margin, tools.VerticalAlignment) = (new Thickness(6, 0, 0, 0), VerticalAlignment.Center));
         if (IsBare) stripTools = tools;
