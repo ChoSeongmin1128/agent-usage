@@ -78,6 +78,7 @@ internal sealed class Captures(string folder)
                 await Save(view, look, $"detached-{preset}-{name}-over-{suffix}");
             }
         }
+        await RunTable(look, suffix, issues);
         // 보이는 항목을 모두 꺼도 빈 창이 되지 않는다.
         foreach (var preset in new[] { PopoverPreset.Compact, PopoverPreset.Table })
         {
@@ -114,6 +115,29 @@ internal sealed class Captures(string folder)
         await RunSettings(look, suffix);
         var summary = new PopoverContent(Samples.Rows(new()), new(), Service.Claude, IsDetached: false, issues, []);
         await Save(new SummaryView(summary, look).Make(), look, $"summary-{suffix}");
+    }
+
+    /// <summary>창이 내용에 맞게 좁아지므로 이름의 길이, 시각 형식, 계정 수가 다른 경우를 모두 본다.</summary>
+    private async Task RunTable(Look look, string suffix, IReadOnlyDictionary<Service, ServiceIssue> issues)
+    {
+        var none = new Dictionary<Service, ServiceIssue>();
+        var usual = new AppPreferences { PopoverPreset = PopoverPreset.Table, PopoverItems = [ScreenItem.FiveHour, ScreenItem.Weekly, ScreenItem.ResetCredits] };
+        async Task Draw(string name, AppPreferences preferences, Func<IReadOnlyList<AccountRow>, IReadOnlyList<AccountRow>> pick, IReadOnlyDictionary<Service, ServiceIssue> shown, params Service[] missing) =>
+            await Save(new PopoverView(new(pick(Samples.Rows(preferences)), preferences, Service.Claude, IsDetached: false, shown, missing), look, actions, 700).Make(), look, $"table-{name}-{suffix}", scale: 2);
+        AccountRow Named(AccountRow row, string name, string? note) => row with { Account = row.Account with { Name = name }, TableNote = note };
+        await Draw("usual", usual, rows => rows, issues);
+        await Draw("hour12", usual with { ResetTime = ResetTime.Hour12 }, rows => [rows[0] with { FiveHour = rows[0].FiveHour! with { Percent = "100%", Fill = 1, Reset = Say("오후 10:58", "10:58 PM") } }, .. rows.Skip(1)], none);
+        await Draw("remaining", usual with { ResetTime = ResetTime.Remaining }, rows => rows, none);
+        await Draw("weekly", usual with { PopoverItems = [ScreenItem.Weekly] }, rows => rows, none);
+        await Draw("one", usual, rows => [rows[0]], none);
+        await Draw("one-plain", usual, rows => [rows[1]], none);
+        await Draw("one-issue", usual, rows => [rows[0]], issues);
+        await Draw("one-missing", usual, rows => [rows[0]], none, Service.Codex, Service.Antigravity);
+        await Draw("long", usual, rows =>
+        [
+            Named(rows[0], "very.long.address@example.com (Example Inc.)", "↺ 2"), Named(rows[1], "very.long.address@example.com (" + Say("개인", "Personal") + ")", null),
+            Named(rows[2], "very.long.address@example.com (Example Inc.)", null), rows[3] with { FiveHour = null, TableNote = Say("3시간 전", "3h ago") },
+        ], none);
     }
 
     private async Task RunSettings(Look look, string suffix)

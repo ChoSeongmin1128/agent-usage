@@ -218,6 +218,13 @@ internal static class Layout
         return grid;
     }
 
+    /// <summary>자르지 않고 모두 보일 때의 너비</summary>
+    internal static double NaturalWidth(this FrameworkElement element)
+    {
+        element.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
+        return Math.Ceiling(element.DesiredSize.Width);
+    }
+
     internal static T With<T>(this T element, Action<T> change)
     {
         change(element);
