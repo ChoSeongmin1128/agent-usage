@@ -152,6 +152,7 @@ fn account(service: Service, owner: Owner, logins: Vec<Login>) -> Account {
         id: format!("{}:{}", service.key(), owner.key().unwrap_or_default()),
         service,
         name: "이름".into(),
+        brief_name: None,
         owner,
         logins,
     }

@@ -17,7 +17,27 @@ public sealed record Login(LoginKind Kind, string Reference);
 public sealed record Owner(
     string? AccountId = null, string? OrganizationId = null, string? Email = null, string? OrganizationName = null);
 
-public sealed record Account(string Id, Service Service, string Name, Owner Owner, IReadOnlyList<Login> Logins);
+/// <param name="BriefName">좁은 곳에 쓸 이름. Name과 같으면 null이다.</param>
+public sealed record Account(string Id, Service Service, string Name, Owner Owner, IReadOnlyList<Login> Logins, string? BriefName = null)
+{
+    /// <summary>팝오버에 쓰는 이름</summary>
+    [JsonIgnore]
+    public string ShownName => BriefName ?? Name;
+
+    /// <summary>화면에 쓴 이름과, 거기서 빠진 이메일과 서버가 준 조직 이름. 이름이 이메일이면 그것뿐이다.</summary>
+    [JsonIgnore]
+    public IReadOnlyList<string> FullNames
+    {
+        get
+        {
+            if (ShownName == Owner.Email) return [ShownName];
+            var (email, organization) = (Owner.Email ?? "", Owner.OrganizationName?.Trim() ?? "");
+            // Claude의 개인 조직은 이름에 이메일이 들어 있다.
+            if (organization.Contains(email, StringComparison.OrdinalIgnoreCase)) email = "";
+            return [ShownName, .. new[] { email, organization }.Where(name => !ShownName.Contains(name, StringComparison.OrdinalIgnoreCase))];
+        }
+    }
+}
 
 /// <param name="IsBase">화면의 5시간, 주간 칸에 나올 한도. AGY는 Gemini 묶음이다.</param>
 public sealed record Limit(

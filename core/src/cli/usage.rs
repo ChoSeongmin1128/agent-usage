@@ -270,6 +270,7 @@ mod tests {
             id: id.into(),
             service: Service::Claude,
             name: name.into(),
+            brief_name: None,
             owner: Owner { email: Some(email.into()), ..Owner::default() },
             logins: vec![Login { kind: LoginKind::Default, reference: "/".into() }],
         }

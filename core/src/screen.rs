@@ -688,7 +688,7 @@ mod tests {
     }
 
     fn account(id: &str, service: Service) -> Account {
-        Account { id: id.into(), service, name: id.into(), owner: Owner::default(), logins: vec![] }
+        Account { id: id.into(), service, name: id.into(), brief_name: None, owner: Owner::default(), logins: vec![] }
     }
 
     fn situation(record: Record) -> Situation {

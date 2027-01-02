@@ -29,7 +29,7 @@ internal sealed partial class PopoverView
     private Button Pressed(FrameworkElement view, AccountRow row, double above) => look.Flat(view, new Thickness(CellSide, above, CellSide, above), Corner.Button).With(button =>
     {
         (button.HorizontalAlignment, button.HorizontalContentAlignment) = (HorizontalAlignment.Stretch, HorizontalAlignment.Stretch);
-        Selects(button, row, row.TableSpoken);
+        Selects(button, row, TableSpoken(row));
     });
 
     private Grid Ring(AccountRow row)

@@ -39,6 +39,32 @@ public sealed class AccountTests
     }
 
     [TestMethod]
+    public void ARepeatedEmailIsLeftOutOfTheNameButNotOfTheHelp()
+    {
+        const string email = "a@example.com", personal = email + "'s Organization";
+        Found In(string organization, string? name) => new(new(LoginKind.Web, "web-" + organization), new("a", organization, email, name));
+        IReadOnlyList<Account> Accounts(AccountSettings settings, params Found[] found) =>
+            [.. UsageRules.Accounts(new Dictionary<string, IReadOnlyList<Found>> { ["claude"] = found }, settings).Entries.Select(entry => entry.Account)];
+        void Same(string shown, string[] full, Account account)
+        {
+            Assert.AreEqual(shown, account.ShownName);
+            CollectionAssert.AreEqual(full, account.FullNames.ToArray());
+        }
+
+        var both = Accounts(AccountSettings.Empty, In("one", personal), In("two", "Acme"));
+        Same("Organization", ["Organization", personal], both[0]);
+        Same("Acme", ["Acme", email], both[1]);
+        Assert.AreEqual("a@example.com (Acme)", both[1].Name);
+
+        var renamed = Accounts(AccountSettings.Empty with { Aliases = new Dictionary<string, string> { ["claude:a|one"] = "집" } }, In("one", personal), In("two", "Acme"));
+        Same("집", ["집", personal], renamed[0]);
+        Same("Acme", ["Acme", email], renamed[1]);
+
+        Same(email, [email], Accounts(AccountSettings.Empty, In("one", personal)).Single());
+        Same("Acme two (a@example.com)", ["Acme two (a@example.com)"], Accounts(AccountSettings.Empty, In("one", "Acme"), In("two", "Acme"))[1]);
+    }
+
+    [TestMethod]
     public void AFolderWithoutBothFilesIsNotALogin()
     {
         home.AddClaude(home.At(".claude"), "a", "team", isDefault: true);

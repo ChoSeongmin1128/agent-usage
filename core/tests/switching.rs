@@ -680,7 +680,8 @@ fn codex_is_not_asked_while_its_switch_is_unfinished() {
     let ledger = machine.ledger();
     let logins = vec![exchange.current.login];
     let owner = Owner::default();
-    let account = Account { id: "codex:x".into(), service: Service::Codex, name: "x".into(), owner, logins };
+    let (id, name) = ("codex:x".into(), "x".into());
+    let account = Account { id, service: Service::Codex, name, brief_name: None, owner, logins };
     let answer = Query::new(&machine, &ledger).ask(&account, Access::REFRESH);
     assert_eq!(answer.outcome, Outcome::Failed { problem: Problem::Unavailable });
     assert_eq!(machine.login_in("main"), renewable);
