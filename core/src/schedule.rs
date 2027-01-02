@@ -150,6 +150,7 @@ mod tests {
             id: "a".into(),
             service: Service::Claude,
             name: "a".into(),
+            brief_name: None,
             owner: Owner::default(),
             logins: logins.iter().map(|path| Login { kind: LoginKind::Web, reference: (*path).into() }).collect(),
         }

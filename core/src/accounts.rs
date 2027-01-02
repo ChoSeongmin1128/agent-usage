@@ -160,10 +160,15 @@ pub fn list(found: BTreeMap<Service, Vec<Found>>, mut settings: AccountSettings)
             (rank(settings.display_order.get(&service), account), rank(Some(&settings.seen_order), account))
         });
         let names: Vec<_> = accounts.iter().map(|account| name(account, &accounts, &settings)).collect();
+        for (account, name) in accounts.iter_mut().zip(names) {
+            account.name = name;
+        }
+        let brief_names: Vec<_> = accounts.iter().map(|account| brief_name(account, &accounts, &settings)).collect();
         let exchanges: Vec<_> = accounts.iter().map(|account| exchange(account, &accounts)).collect();
-        entries.extend(accounts.into_iter().zip(names).zip(exchanges).map(|((account, name), exchange)| Entry {
+        let named = accounts.into_iter().zip(brief_names);
+        entries.extend(named.zip(exchanges).map(|((account, brief_name), exchange)| Entry {
             is_shown: !settings.hidden.contains(&account.id),
-            account: Account { name, ..account },
+            account: Account { brief_name, ..account },
             exchange,
         }));
     }
@@ -181,7 +186,10 @@ fn merge(service: Service, found: Vec<Found>) -> Vec<Account> {
                 same.owner.email = same.owner.email.take().or(owner.email);
                 same.owner.organization_name = same.owner.organization_name.take().or(owner.organization_name);
             }
-            None => accounts.push(Account { id, service, name: String::new(), owner, logins: vec![login] }),
+            None => {
+                let (name, brief_name) = (String::new(), None);
+                accounts.push(Account { id, service, name, brief_name, owner, logins: vec![login] });
+            }
         }
     }
     accounts
@@ -220,32 +228,76 @@ fn name(account: &Account, accounts: &[Account], settings: &AccountSettings) -> 
         }
         .into();
     };
-    let siblings: Vec<_> = accounts
-        .iter()
-        .filter(|other| other.id != account.id)
-        .filter(|other| other.owner.email.as_ref().is_some_and(|other| same_email(other, email)))
-        .collect();
+    let siblings: Vec<_> = accounts.iter().filter(|other| is_sibling(account, other)).collect();
     if siblings.is_empty() {
         return email.clone();
     }
     let organization = organization(account.service, &account.owner);
     let is_shared = organization.is_none()
         || siblings.iter().any(|other| self::organization(account.service, &other.owner) == organization);
-    let characters = account.owner.organization_id.iter().flat_map(|id| id.chars().rev().take(6));
-    let suffix: String = characters.collect::<Vec<_>>().into_iter().rev().collect();
-    let parts = [organization, Some(suffix).filter(|suffix| is_shared && !suffix.is_empty())];
+    let parts = [organization, id_ending(account).filter(|_| is_shared)];
     format!("{email} ({})", parts.into_iter().flatten().collect::<Vec<_>>().join(" "))
+}
+
+/// 이름까지 같은 조직을 구별하는 글자
+fn id_ending(account: &Account) -> Option<String> {
+    let id = account.owner.organization_id.as_ref().filter(|id| !id.is_empty())?;
+    let start = id.char_indices().rev().nth(5).map_or(0, |(start, _)| start);
+    Some(id[start..].into())
+}
+
+/// 이메일이 같은 다른 계정인지
+fn is_sibling(account: &Account, other: &Account) -> bool {
+    let emails = account.owner.email.as_ref().zip(other.owner.email.as_ref());
+    other.id != account.id && emails.is_some_and(|(email, other)| same_email(email, other))
+}
+
+/// 좁은 곳에 쓸 이름. 함께 보이는 계정과 이메일이 같으면 되풀이되는 이메일을 빼고 조직만 쓴다.
+/// 조직만으로 구별되지 않으면 이메일도 쓰되, 뒤가 잘려도 알 수 있게 서로 다른 것을 앞에 둔다.
+/// 사용자가 붙인 이름은 줄이지 않는다.
+fn brief_name(account: &Account, accounts: &[Account], settings: &AccountSettings) -> Option<String> {
+    let has_alias = |account: &Account| settings.aliases.get(&account.id).is_some_and(|alias| !alias.is_empty());
+    let email = account.owner.email.as_ref().filter(|_| !has_alias(account))?;
+    let organization = brief_organization(account.service, &account.owner)?;
+    let others: Vec<_> = accounts.iter().filter(|other| other.id != account.id).collect();
+    if !others.iter().any(|other| is_sibling(account, other)) {
+        return None;
+    }
+    let same = |name: &str| name.trim().to_lowercase() == organization.to_lowercase();
+    let has_same = |other: &Account| {
+        let brief = brief_organization(other.service, &other.owner).filter(|_| !has_alias(other));
+        same(&other.name) || brief.is_some_and(|brief| same(&brief))
+    };
+    let mut shown = others.iter().filter(|other| !settings.hidden.contains(&other.id));
+    let is_repeated = shown.clone().any(|other| is_sibling(account, other));
+    let twin = others.iter().any(|other| is_sibling(account, other) && has_same(other));
+    let brief = match id_ending(account).filter(|_| twin) {
+        Some(ending) => format!("{organization} {ending} ({email})"),
+        None if is_repeated && !shown.any(|other| has_same(other)) => organization,
+        None => format!("{email} ({organization})"),
+    };
+    Some(brief).filter(|brief| *brief != account.name)
+}
+
+/// 서버가 준 조직 이름. Claude의 개인 조직은 이름에서 이메일을 뺀 "Organization"이다.
+fn brief_organization(service: Service, owner: &Owner) -> Option<String> {
+    let name = owner.organization_name.as_ref().map(|name| name.trim()).filter(|name| !name.is_empty())?;
+    let brief = if is_personal(service, owner) { name.rsplit(' ').next()? } else { name };
+    Some(brief.into())
 }
 
 /// 화면에 쓸 조직 이름. Claude의 개인 조직은 "이메일's Organization"이라는 이름으로 온다.
 pub(crate) fn organization(service: Service, owner: &Owner) -> Option<String> {
     let name = owner.organization_name.as_ref().map(|name| name.trim()).filter(|name| !name.is_empty())?;
-    let email = owner.email.as_ref().map(|email| email.trim()).filter(|email| !email.is_empty());
-    let is_personal = service == Service::Claude
-        && email.is_some_and(|email| {
-            ["'s", "’s"].iter().any(|suffix| same_email(name, &format!("{email}{suffix} Organization")))
-        });
-    Some(if is_personal { text!("개인 조직", "Personal").into() } else { name.into() })
+    Some(if is_personal(service, owner) { text!("개인 조직", "Personal").into() } else { name.into() })
+}
+
+fn is_personal(service: Service, owner: &Owner) -> bool {
+    let Some((name, email)) = owner.organization_name.as_ref().zip(owner.email.as_ref()) else { return false };
+    let (name, email) = (name.trim(), email.trim());
+    service == Service::Claude
+        && !email.is_empty()
+        && ["'s", "’s"].iter().any(|suffix| same_email(name, &format!("{email}{suffix} Organization")))
 }
 
 /// 방금 한 로그인
@@ -503,6 +555,50 @@ mod tests {
     }
 
     #[test]
+    fn a_repeated_email_is_left_out_of_brief_names() {
+        type Login<'a> = (&'a str, &'a str, Option<&'a str>);
+        let briefs = |logins: &[Login], settings: AccountSettings| {
+            let found = logins.iter().map(|(user, id, name)| found(LoginKind::Web, id, owner(user, id, *name)));
+            let listing = list([(Service::Claude, found.collect())].into(), settings);
+            let accounts = listing.entries.into_iter().map(|entry| entry.account);
+            accounts.map(|account| account.brief_name.unwrap_or(account.name)).collect::<Vec<_>>()
+        };
+        let usual = |logins: &[Login]| briefs(logins, AccountSettings::default());
+        let named = |id: &str, alias: &str| AccountSettings {
+            aliases: [(id.to_owned(), alias.to_owned())].into(),
+            ..AccountSettings::default()
+        };
+        let personal = ("a", "id-000001", Some("a@example.com's Organization"));
+        let acme = ("a", "id-000002", Some("Acme"));
+        assert_eq!(usual(&[personal]), ["a@example.com"], "되풀이되지 않는 이메일은 그대로 쓴다");
+        assert_eq!(usual(&[personal, acme]), ["Organization", "Acme"]);
+        assert_eq!(usual(&[("a", "id-000001", Some("A@Example.com’s Organization")), acme])[0], "Organization");
+        assert_eq!(usual(&[personal, ("a", "id-000004", None)]), ["Organization", "a@example.com (000004)"]);
+
+        let other = ("b", "id-000003", Some("b@example.com's Organization"));
+        assert_eq!(
+            usual(&[personal, acme, other, ("b", "id-000005", Some("Beta"))]),
+            ["a@example.com (Organization)", "Acme", "b@example.com (Organization)", "Beta"],
+            "이름이 겹치면 이메일로 구별한다"
+        );
+        let same = ("a", "id-000006", Some("acme"));
+        assert_eq!(usual(&[acme, same]), ["Acme 000002 (a@example.com)", "acme 000006 (a@example.com)"]);
+        let twin = ("a", "id-000007", Some("Acme"));
+        assert_eq!(usual(&[acme, twin]), ["Acme 000002 (a@example.com)", "Acme 000007 (a@example.com)"]);
+
+        let id = "claude:a|id-000001";
+        assert_eq!(briefs(&[personal, acme], named(id, "집")), ["집", "Acme"]);
+        assert_eq!(
+            briefs(&[personal, acme], named(id, "a@example.com (개인 조직)"))[0],
+            "a@example.com (개인 조직)",
+            "사용자가 붙인 이름은 줄이지 않는다"
+        );
+        assert_eq!(briefs(&[personal, acme], named(id, "ACME")), ["ACME", "Acme 000002 (a@example.com)"]);
+        let hidden = AccountSettings { hidden: [id.to_owned()].into(), ..AccountSettings::default() };
+        assert_eq!(briefs(&[personal, acme], hidden)[1], "a@example.com (Acme)", "함께 보이는 계정만 본다");
+    }
+
+    #[test]
     fn choices_follow_an_account_whose_owner_becomes_known() {
         let settings = AccountSettings {
             aliases: [("codex:directory:/a".into(), "회사".into())].into(),
@@ -539,6 +635,7 @@ mod tests {
             id: id.into(),
             service: Service::Claude,
             name: name.into(),
+            brief_name: None,
             owner: Owner { email: Some(email.into()), ..Owner::default() },
             logins: vec![],
         };
@@ -556,6 +653,7 @@ mod tests {
             id: "a".into(),
             service: Service::Codex,
             name: "회사".into(),
+            brief_name: None,
             owner,
             logins: vec![],
         };

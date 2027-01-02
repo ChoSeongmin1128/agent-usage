@@ -75,6 +75,9 @@ pub struct Account {
     pub id: String,
     pub service: Service,
     pub name: String,
+    /// 윈도우 팝오버처럼 좁은 곳에 쓸 이름. `name`과 같으면 없다.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub brief_name: Option<String>,
     #[serde(default)]
     pub owner: Owner,
     pub logins: Vec<Login>,

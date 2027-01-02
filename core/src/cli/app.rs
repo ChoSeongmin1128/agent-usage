@@ -256,6 +256,7 @@ impl App<'_> {
             id: known.id.clone(),
             service: known.service,
             name: known.name.clone(),
+            brief_name: None,
             owner: Owner { email: known.email.clone(), ..Owner::default() },
             logins: vec![],
         });

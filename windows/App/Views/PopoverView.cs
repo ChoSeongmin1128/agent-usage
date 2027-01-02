@@ -223,8 +223,8 @@ internal sealed partial class PopoverView(PopoverContent content, Look look, Pop
             {
                 // 값이 있는 계정은 쓰던 것이라 실수로 숨기지 않게 한다.
                 yield return ConnectionLine.Make(
-                    look, service, row.Account.Name, row.Status, row.Fix!.Title, () => actions.Connections.Fix(row),
-                    row.NeedsConnecting ? () => actions.Connections.HideAccount(row.Account) : null, isShort: IsSmall);
+                    look, service, row.Account.ShownName, row.Status, row.Fix!.Title, () => actions.Connections.Fix(row),
+                    row.NeedsConnecting ? () => actions.Connections.HideAccount(row.Account) : null, isShort: IsSmall, names: row.Account.FullNames);
             }
             if (content.Missing.Contains(service))
                 yield return ConnectionLine.Make(look, service, () => actions.Connections.SignIn(service), () => actions.Connections.HideService(service), isShort: IsSmall);
@@ -275,7 +275,7 @@ internal sealed partial class PopoverView(PopoverContent content, Look look, Pop
     private Border Divider(double margin) => new() { Height = 1, Background = look.Line, Margin = new Thickness(0, margin, 0, margin) };
 
     /// <summary>계정 이름. 누르면 작업 표시줄에 그 계정을 보인다.</summary>
-    private Button Chip(AccountRow row) => look.Flat(ChipName(row), ChipPadding, Corner.Chip, look.Fill(row.IsInMenuBar ? 0.2 : 0.06)).With(button => Selects(button, row, row.Account.Name));
+    private Button Chip(AccountRow row) => look.Flat(ChipName(row), ChipPadding, Corner.Chip, look.Fill(row.IsInMenuBar ? 0.2 : 0.06)).With(button => Selects(button, row, Spoken(row.Account)));
 
     private static readonly Thickness ChipPadding = new(6, 1, 6, 2);
 
@@ -283,15 +283,24 @@ internal sealed partial class PopoverView(PopoverContent content, Look look, Pop
     private Border NameChip(AccountRow row) =>
         new() { Child = ChipName(row), Padding = ChipPadding, CornerRadius = Corner.Chip, Background = row.IsInMenuBar ? look.Fill(0.2) : null, VerticalAlignment = VerticalAlignment.Center };
 
-    private TextBlock ChipName(AccountRow row) => look.Write(row.Account.Name, TextSize.Detail, weight: row.IsInMenuBar ? FontWeights.SemiBold : FontWeights.Medium);
+    private TextBlock ChipName(AccountRow row) => look.Write(row.Account.ShownName, TextSize.Detail, weight: row.IsInMenuBar ? FontWeights.SemiBold : FontWeights.Medium);
 
-    /// <summary>이름이 잘려도 어느 계정인지 알 수 있게 도움말에 이름을 모두 쓴다.</summary>
+    private static string Spoken(Account account) => string.Join(", ", account.FullNames);
+
+    /// <summary>서비스 이름 다음의 계정 이름을 화면에 쓴 이름과 이메일, 조직으로 바꿔 읽는다.</summary>
+    private static string TableSpoken(AccountRow row)
+    {
+        var start = $"{row.Account.Service.DisplayName()}, {row.Account.Name}";
+        return row.TableSpoken.StartsWith(start, StringComparison.Ordinal) ? $"{row.Account.Service.DisplayName()}, {Spoken(row.Account)}{row.TableSpoken[start.Length..]}" : row.TableSpoken;
+    }
+
+    /// <summary>이름을 줄이거나 잘라도 어느 계정인지 알 수 있게 도움말에 이메일과 조직을 모두 쓴다. 키보드로 옮겨 와도 나온다.</summary>
     private void Selects(Button button, AccountRow row, string spoken)
     {
         button.Click += (_, _) => actions.Select(row.Account);
         AutomationProperties.SetName(button, row.IsInMenuBar ? spoken + Say(", 작업 표시줄에 보임", ", shown in the taskbar") : spoken);
         AutomationProperties.SetAutomationId(button, "account:" + row.Account.Id);
-        ToolTipService.SetToolTip(button, $"{row.Account.Name}\n{string.Concat(Hidden(row).Select(line => line + "\n"))}{(row.IsInMenuBar ? Say("작업 표시줄에 보이는 계정", "Shown in the taskbar") : Say("작업 표시줄에 이 계정을 보이기", "Show this account in the taskbar"))}");
+        ToolTipService.SetToolTip(button, $"{string.Join('\n', row.Account.FullNames)}\n{string.Concat(Hidden(row).Select(line => line + "\n"))}{(row.IsInMenuBar ? Say("작업 표시줄에 보이는 계정", "Shown in the taskbar") : Say("작업 표시줄에 이 계정을 보이기", "Show this account in the taskbar"))}");
     }
 
     /// <summary>작은 모양에 들어가지 않는 모델별 한도, 초기화권 기한, 크레딧. 한 줄 띠에는 초기화 시각과 상태도 없다.</summary>
@@ -362,7 +371,7 @@ internal sealed partial class PopoverView(PopoverContent content, Look look, Pop
         return look.Flat(Layout.Columns(CellGap, [.. Named(Title(row)), .. cells]), new Thickness(RowSide, 0, RowSide, 0), Corner.Button).With(button =>
         {
             (button.HorizontalAlignment, button.HorizontalContentAlignment, button.Height) = (HorizontalAlignment.Stretch, HorizontalAlignment.Stretch, 30);
-            Selects(button, row, row.TableSpoken);
+            Selects(button, row, TableSpoken(row));
         });
     }
 

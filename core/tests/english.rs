@@ -81,6 +81,7 @@ fn every_row_is_english() {
                     id: "a".into(),
                     service,
                     name: "Work".into(),
+                    brief_name: None,
                     owner: owner.clone(),
                     logins: vec![login.clone()],
                 };

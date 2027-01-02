@@ -15,20 +15,28 @@ internal static class ConnectionLine
 
     /// <param name="hide">숨길 수 있을 때만 있다.</param>
     /// <param name="isShort">상태를 이름 옆에 써서 한 줄로 줄인다.</param>
+    /// <param name="names">줄인 이름 대신 도움말과 소리로 알릴 이름</param>
     internal static Grid Make(
-        Look look, Service service, string title, string detail, string action, Action connect, Action? hide, bool isProminent = true, bool isShort = false)
+        Look look, Service service, string title, string detail, string action, Action connect, Action? hide, bool isProminent = true, bool isShort = false,
+        IReadOnlyList<string>? names = null)
     {
-        var buttons = Row(4, Button(action, $"{title}, {action}", isProminent, connect), hide is null ? null : Button(Say("숨기기", "Hide"), Say($"{title} 숨기기", $"Hide {title}"), isProminent: false, hide));
+        var (help, spoken) = (string.Join('\n', names ?? [title]), string.Join(", ", names ?? [title]));
+        var buttons = Row(4, Button(action, $"{spoken}, {action}", isProminent, connect), hide is null ? null : Button(Say("숨기기", "Hide"), Say($"{spoken} 숨기기", $"Hide {spoken}"), isProminent: false, hide));
+        // 글에는 키보드로 갈 수 없어 이름을 줄였으면 단추에도 붙인다.
+        if (help != title)
+        {
+            foreach (var button in buttons.Children) ToolTipService.SetToolTip(button, help);
+        }
         var (name, state) = (look.Write(title, isShort ? TextSize.Detail : TextSize.Body, weight: FontWeights.Medium), look.Write(detail, TextSize.Metadata, look.Label));
         if (isShort)
         {
             foreach (var button in buttons.Children.Cast<Button>()) (button.FontSize, button.Padding) = (TextSize.Metadata, new Thickness(8, 2, 8, 3));
-            ToolTipService.SetToolTip(name, title);
+            ToolTipService.SetToolTip(name, help);
             return Layout.Columns(4, (0, look.Logo(service, 14)), (null, Layout.Pair(10, name, state)), (0, buttons)).With(line => (line.Height, line.Padding) = (30, new Thickness(6, 0, 6, 0)));
         }
         var text = Column(1, name, state);
         text.VerticalAlignment = VerticalAlignment.Center;
-        ToolTipService.SetToolTip(text, title);
+        ToolTipService.SetToolTip(text, help);
         return Layout.Columns(8, (0, look.Logo(service, 18)), (null, text), (0, buttons)).With(line => line.Height = 44);
     }
 

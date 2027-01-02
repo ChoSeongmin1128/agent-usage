@@ -79,6 +79,12 @@ internal sealed class Captures(string folder)
             }
         }
         foreach (var preset in new[] { PopoverPreset.Table, PopoverPreset.Ring, PopoverPreset.Strip }) await RunSmall(preset, look, suffix, issues);
+        foreach (var preset in new[] { PopoverPreset.Compact, PopoverPreset.Regular, PopoverPreset.Continuous })
+        {
+            var preferences = new AppPreferences { PopoverPreset = preset };
+            var content = new PopoverContent(Samples.SameEmail(Samples.Rows(preferences), hasSameNames: false), preferences, Service.Claude, IsDetached: false, new Dictionary<Service, ServiceIssue>(), []);
+            await Save(new PopoverView(content, look, actions, 700).Make(), look, $"popover-{preset}-organizations-{suffix}");
+        }
         // 보이는 항목을 모두 꺼도 빈 창이 되지 않는다.
         foreach (var preset in new[] { PopoverPreset.Compact, PopoverPreset.Table, PopoverPreset.Ring, PopoverPreset.Strip })
         {
@@ -147,6 +153,8 @@ internal sealed class Captures(string folder)
             Named(rows[2], "very.long.address@example.com (Example Inc.)", null), rows[3] with { FiveHour = null, TableNote = Say("3시간 전", "3h ago"), BriefNote = Say("3시간 전", "3h ago"), StaleReason = Say("3시간 전", "3h ago") },
         ], none);
         await Draw("four", usual, Four, none);
+        await Draw("organizations", usual, rows => Samples.SameEmail(rows, hasSameNames: false), none);
+        await Draw("same-organizations", usual, rows => Samples.SameEmail(rows, hasSameNames: true), none);
         await Draw("many", usual, rows => [.. Four(rows), .. Four(rows).Take(3)], none);
         await Draw("nothing", usual with { PopoverItems = [ScreenItem.Models, ScreenItem.ResetCredits] }, rows => [.. rows.Take(2)], none);
         await DrawDetached("four", Four);
@@ -241,6 +249,17 @@ internal static class Samples
     }
 
     internal static IReadOnlyList<AccountRow> Rows(AppPreferences preferences) => Rows(preferences, isForReadme: false);
+
+    /// <summary>Claude 계정의 이메일이 모두 같고 조직만 다르다. 이름은 실제 계정처럼 공용 코어가 정한다.</summary>
+    /// <param name="hasSameNames">조직 이름도 겹치는지</param>
+    internal static IReadOnlyList<AccountRow> SameEmail(IReadOnlyList<AccountRow> rows, bool hasSameNames)
+    {
+        const string email = "me@example.com";
+        string[] names = [email + "'s Organization", "Example", hasSameNames ? "Example" : "Studio"];
+        var found = names.Select((name, index) => new Found(new(LoginKind.Web, $"web-{index}"), new("user", $"id-00000{index}", email, name)));
+        var accounts = UsageRules.Accounts(new Dictionary<string, IReadOnlyList<Found>> { ["claude"] = [.. found] }, AccountSettings.Empty).Entries.Select(entry => entry.Account).ToList();
+        return [.. rows.Select((row, index) => index < accounts.Count ? row with { Account = accounts[index] } : row)];
+    }
 
     /// <summary>다시 로그인해야 하거나 한도를 다 쓴 계정이 없는 견본</summary>
     internal static IReadOnlyList<AccountRow> ForReadme(AppPreferences preferences) => Rows(preferences, isForReadme: true);
